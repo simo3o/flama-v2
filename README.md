@@ -133,3 +133,13 @@ npm install -D @capacitor/cli
 npx cap add android
 npx cap sync && npx cap open android
 ```
+
+## 🔐 Configuració de Firebase
+
+La clau web de Firebase no es guarda al repositori. La configuració es genera des dels secrets de GitHub Actions:
+
+1. Afegeix el secret `FIREBASE_WEB_CONFIG` amb el JSON de configuració web de Firebase.
+2. Per compilar Android, afegeix també el secret `GOOGLE_SERVICES_JSON` amb el contingut de `google-services.json`.
+3. Per desenvolupament local, copia `www/js/cloud/firebase-config.example.js` a `www/js/cloud/firebase-config.js` i omple els valors. Aquest fitxer i `google-services.json` estan ignorats per Git.
+
+Sense aquesta configuració, l'app continua funcionant localment però l'entrada i la còpia al núvol no estan disponibles. La protecció de les dades deu venir de `firestore.rules` i de les restriccions de la clau a Firebase Console.

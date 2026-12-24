@@ -1,13 +1,3 @@
-/* Còpia al núvol amb Firebase (entrada amb Google). La configuració web és pública:
-   la protecció real són les regles de firestore.rules. */
-const FIREBASE_CONFIG = {
-  apiKey: 'REMOVED_FIREBASE_API_KEY',
-  authDomain: 'flama-7f1f2.firebaseapp.com',
-  projectId: 'flama-7f1f2',
-  storageBucket: 'flama-7f1f2.firebasestorage.app',
-  messagingSenderId: '159018077686',
-  appId: '1:159018077686:web:c953c31b5bcc37c5bc0bd7'
-};
 const CLOUD_META = 'flamaCloud'; // { uid, stamp } de l'última còpia sincronitzada en este dispositiu
 let cloudReady = null, cloudTimer = null;
 
@@ -24,8 +14,10 @@ function loadCloudScript(name) {
 // El SDK es carrega a banda perquè l'app continue funcionant sense connexió.
 function initCloud() {
   cloudReady ||= (async () => {
+    const config = window.FIREBASE_CONFIG;
+    if (!config?.apiKey) throw new Error('Firebase no està configurat');
     for (const name of ['app', 'auth', 'firestore']) await loadCloudScript(name);
-    if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
+    if (!firebase.apps.length) firebase.initializeApp(config);
     await new Promise(done => firebase.auth().onAuthStateChanged(() => { renderCloud(); done(); }));
   })().catch(e => { cloudReady = null; throw e; });
   return cloudReady;

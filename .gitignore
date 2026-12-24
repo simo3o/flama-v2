@@ -3,3 +3,5 @@ android/app/build/
 *.apk
 *.aab
 .DS_Store
+google-services.json
+www/js/cloud/firebase-config.js

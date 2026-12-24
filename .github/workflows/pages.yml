@@ -12,6 +12,12 @@ jobs:
     environment: github-pages
     steps:
       - uses: actions/checkout@v4
+      - name: Genera la configuració web de Firebase
+        env:
+          FIREBASE_WEB_CONFIG: ${{ secrets.FIREBASE_WEB_CONFIG }}
+        run: |
+          test -n "$FIREBASE_WEB_CONFIG" || { echo "Falta el secret FIREBASE_WEB_CONFIG"; exit 1; }
+          node -e 'const fs = require("fs"); const config = JSON.parse(process.env.FIREBASE_WEB_CONFIG); fs.writeFileSync("www/js/cloud/firebase-config.js", "window.FIREBASE_CONFIG = " + JSON.stringify(config) + ";\n");'
       - run: npm test
       - uses: actions/upload-pages-artifact@v3
         with:
