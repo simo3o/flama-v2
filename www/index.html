@@ -43,6 +43,7 @@
   <script src="./js/ui/session.js" defer></script>
   <script src="./js/ui/navigation.js" defer></script>
   <script src="./js/native/health.js" defer></script>
+  <script src="./js/cloud/firebase.js" defer></script>
   <script src="./js/main.js" defer></script>
 
   <style>
@@ -299,6 +300,23 @@
     </section>
 
     <section id="view-backup" class="view-section">
+      <div class="card">
+        <h3>☁️ Còpia al núvol</h3>
+        <div class="small-note" id="cloudStatus">Sense sessió</div>
+        <div id="cloudLogin">
+          <label class="form-label" for="cloudEmail">Correu</label>
+          <input class="form-control" id="cloudEmail" type="email" autocomplete="email">
+          <label class="form-label" for="cloudPassword">Contrasenya (mínim 6 caràcters)</label>
+          <input class="form-control" id="cloudPassword" type="password" autocomplete="current-password">
+          <button type="button" class="btn btn-primary btn-block" onclick="cloudSignIn(false)">Entrar</button>
+          <button type="button" class="btn btn-tonal btn-block" onclick="cloudSignIn(true)">Crear compte</button>
+        </div>
+        <div id="cloudActions" class="hidden">
+          <button type="button" class="btn btn-primary btn-block" onclick="cloudPush()">⬆️ Pujar este dispositiu</button>
+          <button type="button" class="btn btn-tonal btn-block" onclick="cloudPull()">⬇️ Baixar del núvol</button>
+          <button type="button" class="btn btn-tonal btn-block" onclick="cloudSignOut()">Tancar sessió</button>
+        </div>
+      </div>
       <div class="card-elevated">
         <div class="card-header">
           <div>
