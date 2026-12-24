@@ -1,0 +1,27 @@
+{
+  "name": "Flama híbrid",
+  "short_name": "Flama",
+  "description": "Programació de CrossFit adaptada a guàrdies 24h amb Zona 2 progressiva i prehabilitació diària",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FCF8F8",
+  "theme_color": "#E65100",
+  "lang": "ca",
+  "categories": ["health", "fitness", "sports"],
+  "icons": [
+    {
+      "src": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj48cmVjdCB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgZmlsbD0iI0U2NTEwMCIgcng9IjExMiIvPjxwYXRoIGQ9Ik0yNTYgNDAwYy02MS4yIDAtMTEwLTQ4LjgtMTEwLTExMCAwLTM2IDE2LTY4IDQyLTk0bDE0LTE0djQ4YzAgMjQgMjAgNDQgNDQgNDRzNDQtMjAgNDQtNDRWNjJjMCAwIDQ0IDIyIDQ0IDcyIDAgMjAgOCAzOCAyMCA1MiAxMCAxMCAxNiAyNCAxNiAzOCAwIDYxLjItNDguOCAxMTAuOC0xMTQgMTEwLjgtLjIgMC0uNCAwLS42IDB6IiBmaWxsPSIjRkZGRkZGIi8+PC9zdmc+",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj48cmVjdCB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgZmlsbD0iI0U2NTEwMCIgcng9IjExMiIvPjxwYXRoIGQ9Ik0yNTYgNDAwYy02MS4yIDAtMTEwLTQ4LjgtMTEwLTExMCAwLTM2IDE2LTY4IDQyLTk0bDE0LTE0djQ4YzAgMjQgMjAgNDQgNDQgNDRzNDQtMjAgNDQtNDRWNjJjMCAwIDQ0IDIyIDQ0IDcyIDAgMjAgOCAzOCAyMCA1MiAxMCAxMCAxNiAyNCAxNiAzOCAwIDYxLjItNDguOCAxMTAuOC0xMTQgMTEwLjgtLjIgMC0uNCAwLS42IDB6IiBmaWxsPSIjRkZGRkZGIi8+PC9zdmc+",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}

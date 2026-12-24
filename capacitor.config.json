@@ -1,0 +1,8 @@
+{
+  "appId": "cat.flama.hibrid",
+  "appName": "Flama H\u00edbrid",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": false
+  }
+}

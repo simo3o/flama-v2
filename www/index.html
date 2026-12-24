@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#E65100" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Flama híbrid" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Flama híbrid</title>
+
+  <!-- PWA manifest -->
+  <link rel="manifest" href="./manifest.json" />
+
+  <!-- iOS: icona de la pantalla d'inici -->
+  <link rel="apple-touch-icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxODAgMTgwIj48cmVjdCB3aWR0aD0iMTgwIiBoZWlnaHQ9IjE4MCIgZmlsbD0iI0U2NTEwMCIgcng9IjQwIi8+PHBhdGggZD0iTTkwIDE0MGMtMjEuNSAwLTM4LjUtMTcuMS0zOC41LTM4LjUgMC0xMi42IDUuNi0yMy44IDE0LjctMzNsNC45LTQuOXYxNi44YzAgOC40IDcgMTUuNCAxNS40IDE1LjRzMTUuNC03IDE1LjQtMTUuNFYyMmMwIDAgMTUuNCA3LjcgMTUuNCAyNS4yIDAgNyAyLjggMTMuMyA3IDE4LjIgMy41IDMuNSA1LjYgOC40IDUuNiAxMy4zIDAgMjEuNS0xNy4xIDM4LjctMzkuOSAzOC43LS4xIDAtLjIgMC0uMyAweiIgZmlsbD0iI0ZGRkZGRiIvPjwvc3ZnPg==" />
+
+  <!-- Favicon escriptori -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiBmaWxsPSIjRTY1MTAwIiByeD0iMTQiLz48cGF0aCBkPSJNMzIgNTBjLTcuNyAwLTEzLjgtNi4xLTEzLjgtMTMuOCAwLTQuNSAyLTguNSAzLTExLjh2NmMwIDMgMi41IDUuNSA1LjUgNS41czUuNS0yLjUgNS41LTUuNVY4YzAgMCA1LjUgMi44IDUuNSA5IDAgMi41IDEgNC44IDIuNSA2LjUgMS4zIDEuMyAyIDMgMiA0LjggMCA3LjYtNi4xIDEzLjktMTQuMiAxMy45LS4xIDAtLjIgMC0uMyAweiIgZmlsbD0iI0ZGRkZGRiIvPjwvc3ZnPg==" />
+
+  <!-- Estils -->
+  <link rel="stylesheet" href="./css/styles.css" />
+
+  <!-- JS amb defer -->
+  <script src="./js/engine/adaptation.js" defer></script>
+  <script src="./js/config.js" defer></script>
+  <script src="./js/core/dates.js" defer></script>
+  <script src="./js/core/volume-helpers.js" defer></script>
+  <script src="./js/core/state.js" defer></script>
+  <script src="./js/engine/shifts.js" defer></script>
+  <script src="./js/engine/program.js" defer></script>
+  <script src="./js/engine/schemes.js" defer></script>
+  <script src="./js/engine/metcons.js" defer></script>
+  <script src="./js/engine/workout.js" defer></script>
+  <script src="./js/engine/load.js" defer></script>
+  <script src="./js/ui/today.js" defer></script>
+  <script src="./js/ui/calendar.js" defer></script>
+  <script src="./js/ui/records.js" defer></script>
+  <script src="./js/ui/wellness.js" defer></script>
+  <script src="./js/ui/load-view.js" defer></script>
+  <script src="./js/ui/settings.js" defer></script>
+  <script src="./js/ui/session.js" defer></script>
+  <script src="./js/ui/navigation.js" defer></script>
+  <script src="./js/main.js" defer></script>
+
+  <style>
+    .wellness-scale{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:6px}
+    .wellness-choice{min-width:0;padding:9px 2px;border:1px solid var(--md-sys-color-outline-variant);border-radius:11px;background:var(--md-sys-color-surface-container);color:var(--md-sys-color-on-surface);font-weight:800;font-size:1rem;cursor:pointer}
+    .wellness-choice span{display:block;font-size:.58rem;line-height:1.15;font-weight:600;margin-top:4px;overflow-wrap:anywhere}
+    .wellness-choice.active{background:var(--md-sys-color-primary-container);border:2px solid var(--md-sys-color-primary);padding:8px 1px;color:var(--md-sys-color-on-primary-container)}
+    .wellness-field{margin:14px 0}
+    .recovery-status{display:inline-flex;align-items:center;gap:6px;padding:8px 11px;border-radius:999px;font-weight:750;font-size:.8rem;background:var(--md-sys-color-tertiary-container);color:var(--md-sys-color-on-tertiary-container)}
+    .recovery-status.pending{background:var(--md-sys-color-error-container);color:var(--md-sys-color-on-error-container)}
+    @media(max-width:390px){.wellness-choice{font-size:.9rem}.wellness-choice span{font-size:.52rem}}
+  </style>
+
+</head>
+<body>
+
+  <header class="top-app-bar">
+    <div class="app-bar-row">
+      <div class="brand-title">
+        <span class="brand-badge">🔥</span>
+        <span>Flama híbrid</span>
+      </div>
+      <div class="top-chips">
+        <button type="button" class="chip-btn" id="btnShiftChip" onclick="openModal('modalShift')">⚙ Torn 1-3</button>
+        <button type="button" class="chip-btn" id="btnCloudChip" onclick="switchTab('backup')">☁ Local</button>
+      </div>
+    </div>
+    <div class="app-bar-row">
+      <div class="segmented-control" role="group" aria-label="Track global">
+        <button type="button" class="seg-btn active" id="globalTrackCF" onclick="setGlobalTrack('crossfit')">🏋️ CrossFit</button>
+        <button type="button" class="seg-btn" id="globalTrackHY" onclick="setGlobalTrack('hybrid')">⚡ Híbrid</button>
+      </div>
+      <span class="small-note" id="profileSummaryBadge">83 kg · 44 anys</span>
+    </div>
+  </header>
+
+  <main class="container">
+    <section id="view-today" class="view-section active">
+      <div class="date-nav">
+        <button type="button" class="icon-btn" onclick="changeDay(-1)">‹</button>
+        <div class="date-center">
+          <div class="date-main" id="todayDateLabel">—</div>
+          <div class="date-sub" id="todayWeekLabel">—</div>
+        </div>
+        <button type="button" class="btn btn-tonal btn-sm" onclick="goToday()">Avui</button>
+        <button type="button" class="icon-btn" onclick="changeDay(1)">›</button>
+      </div>
+
+      <div id="todayRecoveryBadge" style="display:none;margin:8px 0 12px;"></div>
+      <button type="button" class="macro-pill" id="todayMacroPill" onclick="openModal('modalMacro')">✦ Cicle 1 · Setmana 1 ⓘ</button>
+
+      <div class="card-elevated">
+        <div class="card-header">
+          <div id="todayShiftBadgeWrap"></div>
+          <div class="segmented-control">
+            <button type="button" class="seg-btn" id="dayTrackCF" onclick="setDayTrack('crossfit')">CrossFit</button>
+            <button type="button" class="seg-btn" id="dayTrackHY" onclick="setDayTrack('hybrid')">Híbrid</button>
+          </div>
+        </div>
+
+        <div id="dayTrackOverrideNotice" style="display:none; margin-bottom:8px;">
+          <span class="small-note" style="color:var(--md-sys-color-tertiary); font-weight:700;">⚡ Canvi puntual per a aquest dia</span>
+          <button type="button" class="chip-btn" style="margin-left:6px; padding:2px 8px;" onclick="clearDayTrack()">↩ Tornar al defecte</button>
+        </div>
+
+        <div id="postGuardPanel" style="display:none; background:var(--md-sys-color-surface-container); padding:10px; border-radius:12px; margin-bottom:10px;">
+          <div class="form-label">Protocol Post-Guàrdia (estat de recuperació):</div>
+          <div class="pill-row">
+            <button type="button" class="btn btn-sm" id="btnFatigueNormal" onclick="setDayFatigue('normal')">😌 Descans Normal (&gt;5h son)</button>
+            <button type="button" class="btn btn-sm" id="btnFatigueHard" onclick="setDayFatigue('hard')">🪫 Guàrdia Dura (&lt;4h son)</button>
+          </div>
+        </div>
+
+        <div id="activePauseBanner" style="display:none; background:var(--md-sys-color-secondary-container); color:var(--md-sys-color-on-secondary-container); padding:12px; border-radius:12px; margin-bottom:10px;">
+          <div style="font-weight:800; font-size:0.9rem;" id="pauseBannerTitle">⏸ Programa en pausa</div>
+          <div style="font-size:0.82rem; margin:4px 0 8px;" id="pauseBannerDesc"></div>
+          <button type="button" class="btn btn-primary btn-sm" onclick="resumeProgramNow()">▶ Reprendre programa avui</button>
+        </div>
+
+        <div id="workoutBlocksContainer"></div>
+        <div id="sessionVolumeNote" class="small-note" style="margin-top:6px; text-align:center; font-weight:600;"></div>
+
+        <!-- RPE SLIDER (NOU) -->
+        <div id="rpePanel" style="display:none; margin-top:10px; background:var(--md-sys-color-surface-container); padding:12px; border-radius:12px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+            <div class="form-label" style="margin:0;">RPE de la sessió</div>
+            <div id="rpeValue" style="font-size:1.6rem; font-weight:800; line-height:1; color:var(--md-sys-color-on-surface-variant);">—</div>
+          </div>
+          <div id="rpeLabel" class="small-note" style="margin-bottom:10px; font-weight:600;">Arrossega per seleccionar</div>
+          <input type="range" id="rpeSlider" min="1" max="10" step="1" value="5" oninput="onRpeSliderChange(this.value)" onchange="onRpeSliderCommit(this.value)" />
+          <div style="display:flex; justify-content:space-between; font-size:0.7rem; color:var(--md-sys-color-on-surface-variant); margin-top:4px;">
+            <span>1</span><span>5</span><span>10</span>
+          </div>
+          <div id="sessionLoadNote" class="small-note" style="margin-top:8px; font-weight:600;">Introdueix duració i RPE per calcular la càrrega interna.</div>
+        </div>
+        <div id="sessionMetricsPanel" class="card" style="margin-top:10px; padding:12px;">
+          <div class="form-label">Dades reals de la sessió</div>
+          <div class="form-group">
+            <label class="form-label" for="sessionDuration">Duració real (minuts)</label>
+            <input class="form-control" type="number" id="sessionDuration" min="1" max="1440" step="1" inputmode="numeric" placeholder="Ex. 55" onchange="saveSessionMetrics()" />
+          </div>
+          <div class="form-label" style="margin-top:8px;">Freqüència cardíaca (opcional)</div>
+          <div class="action-row">
+            <div class="form-group" style="flex:1;">
+              <label class="form-label" for="sessionHrAverage">FC mitjana (bpm)</label>
+              <input class="form-control" type="number" id="sessionHrAverage" min="30" max="250" step="1" inputmode="numeric" placeholder="—" onchange="saveSessionMetrics()" />
+            </div>
+            <div class="form-group" style="flex:1;">
+              <label class="form-label" for="sessionHrMax">FC màxima (bpm)</label>
+              <input class="form-control" type="number" id="sessionHrMax" min="30" max="260" step="1" inputmode="numeric" placeholder="—" onchange="saveSessionMetrics()" />
+            </div>
+          </div>
+          <div class="small-note">De moment es poden introduir manualment. La integració amb Health Connect arribarà en una fase posterior.</div>
+        </div>
+
+        <div class="action-row" id="workoutActionButtons">
+          <button type="button" class="btn btn-outlined btn-sm" onclick="openAdjustModal()">⏸ No puc entrenar</button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="openPauseModal()">⏸ Pausar programa</button>
+        </div>
+        <div id="undoAdjustWrap" style="display:none; margin-top:8px;">
+          <button type="button" class="btn btn-danger btn-sm" onclick="undoAdjustmentForDate()">↩ Desfer reajustament d'aquest dia</button>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="form-group">
+          <label class="form-label" for="sessionNotes">Notes de la sessió, pesos utilitzats o temps:</label>
+          <textarea id="sessionNotes" class="form-control" rows="2" placeholder="Ex: Back Squat 4x5 @ 132 kg, Metcon 11:45 RX..." onchange="saveSessionNotes()" onblur="saveSessionNotes()"></textarea>
+        </div>
+        <div class="action-row">
+          <button type="button" class="btn btn-success btn-block" id="btnToggleComplete" onclick="toggleSessionComplete()">✓ Marcar sessió completada</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-calendar" class="view-section">
+      <div class="card">
+        <div class="cal-header">
+          <button type="button" class="icon-btn" onclick="changeCalMonth(-1)">‹</button>
+          <div style="text-align:center;">
+            <div class="card-title" id="calMonthTitle" style="text-transform:capitalize;">—</div>
+            <button type="button" class="macro-pill" id="calMacroPill" style="margin:4px 0 0;" onclick="openModal('modalMacro')">✦ Cicle 1 ⓘ</button>
+          </div>
+          <button type="button" class="icon-btn" onclick="changeCalMonth(1)">›</button>
+        </div>
+        <div class="cal-grid" style="margin-bottom:4px;">
+          <div class="cal-dow">Dl</div><div class="cal-dow">Dt</div><div class="cal-dow">Dc</div>
+          <div class="cal-dow">Dj</div><div class="cal-dow">Dv</div><div class="cal-dow">Ds</div><div class="cal-dow">Dg</div>
+        </div>
+        <div class="cal-grid" id="calDaysGrid"></div>
+        <div class="pill-row" style="margin-top:12px; justify-content:center;">
+          <span class="small-note"><span class="dot dot-guard" style="display:inline-block;"></span> Guàrdia</span>
+          <span class="small-note"><span class="dot dot-post" style="display:inline-block;"></span> Post-Guàrdia</span>
+          <span class="small-note"><span class="dot dot-done" style="display:inline-block;"></span> Completat</span>
+          <span class="small-note"><span class="dot dot-hy" style="display:inline-block;"></span> Híbrid</span>
+          <span class="small-note"><span class="dot dot-pause" style="display:inline-block;"></span> Pausa</span>
+          <span class="small-note"><span class="dot dot-test" style="display:inline-block;"></span> Test</span>
+          <span class="small-note"><span class="dot dot-override" style="display:inline-block;"></span> Override</span>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-prs" class="view-section">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Perfil Biomètric i Percentils Màster</div>
+            <div class="card-subtitle">Referència IWF / IPF ajustada per edat i pes corporal</div>
+          </div>
+          <button type="button" class="btn btn-tonal btn-sm" onclick="openModal('modalProfile')">Editar perfil</button>
+        </div>
+        <div class="ratio-grid" id="structuralRatiosGrid"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Catàleg de Marques (PRs)</div>
+          <button type="button" class="btn btn-primary btn-sm" onclick="openAddMovementModal()">+ Nou exercici</button>
+        </div>
+        <div class="pill-row" id="prCategoryFilter">
+          <button type="button" class="chip-btn active" onclick="setPrFilter('all', this)">Tots</button>
+          <button type="button" class="chip-btn" onclick="setPrFilter('Força', this)">Força</button>
+          <button type="button" class="chip-btn" onclick="setPrFilter('Olímpics', this)">Olímpics</button>
+          <button type="button" class="chip-btn" onclick="setPrFilter('Híbrid', this)">Híbrid</button>
+          <button type="button" class="chip-btn" onclick="setPrFilter('Gimnàstics', this)">Gimnàstics</button>
+        </div>
+        <div id="prListContainer" style="margin-top:10px;"></div>
+      </div>
+    </section>
+
+    <section id="view-volume" class="view-section">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">📊 Volum i càrrega</div>
+            <div class="card-subtitle">Tracking setmanal de càrrega, ratio agut:crònic i monotonia</div>
+          </div>
+        </div>
+        <div id="volumePanel"></div>
+        <button type="button" class="btn btn-outlined btn-sm btn-block" style="margin-top:12px;" onclick="switchTab('wellness')">← Tornar a Benestar</button>
+      </div>
+    </section>
+
+    <section id="view-wellness" class="view-section">
+      <div class="date-nav">
+        <button type="button" class="icon-btn" onclick="changeDay(-1)">‹</button>
+        <div class="date-center">
+          <div class="date-main" id="wellnessDateLabel">Benestar del dia seleccionat</div>
+          <div class="date-sub">Registre diari de recuperació</div>
+        </div>
+        <button type="button" class="btn btn-tonal btn-sm" onclick="goToday()">Avui</button>
+        <button type="button" class="icon-btn" onclick="changeDay(1)">›</button>
+      </div>
+      <div class="card">
+        <div class="card-header"><div><div class="card-title">💚 Com et trobes avui?</div><div class="card-subtitle">Fes el control al matí, abans d'entrenar. Flama utilitzarà aquestes dades per ajustar la sessió del dia.</div></div></div>
+        <div class="form-group">
+          <label class="form-label" for="wellSleepHours">Son (hores)</label>
+          <input class="form-control" id="wellSleepHours" type="number" min="0" max="24" step="0.5" inputmode="decimal" placeholder="Ex. 7.5">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="wellSleepQuality">Qualitat del son</label>
+          <input type="hidden" id="wellSleepQuality"><div class="wellness-scale" data-field="sleepQuality"><button type="button" class="wellness-choice" onclick="setWellnessValue('sleepQuality',1,this)">1<span>Molt dolenta</span></button><button type="button" class="wellness-choice" onclick="setWellnessValue('sleepQuality',2,this)">2<span>Dolenta</span></button><button type="button" class="wellness-choice" onclick="setWellnessValue('sleepQuality',3,this)">3<span>Normal</span></button><button type="button" class="wellness-choice" onclick="setWellnessValue('sleepQuality',4,this)">4<span>Bona</span></button><button type="button" class="wellness-choice" onclick="setWellnessValue('sleepQuality',5,this)">5<span>Excel·lent</span></button></div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="wellSoreness">Dolor muscular</label>
+          <input type="hidden" id="wellSoreness"><div class="wellness-scale" data-field="soreness"><button type="button" class="wellness-choice" onclick="setWellnessValue('soreness',1,this)">1<span>Cap</span></button><button type="button" class="wellness-choice" onclick="setWellnessValue('soreness',2,this)">2<span>Lleu</span></button><button type="button" class="wellness-choice" onclick="setWellnessValue('soreness',3,this)">3<span>Moderat</span></button><button type="button" class="wellness-choice" onclick="setWellnessValue('soreness',4,this)">4<span>Intens</span></button><button type="button" class="wellness-choice" onclick="setWellnessValue('soreness',5,this)">5<span>Molt intens</span></button></div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="wellStress">Estrès</label>
+          <input type="hidden" id="wellStress"><div class="wellness-scale" data-field="stress"><button type="button" class="wellness-choice" onclick="setWellnessValue('stress',1,this)">1<span>Molt baix</span></button><button type="button" class="wellness-choice" onclick="setWellnessValue('stress',2,this)">2<span>Baix</span></button><button type="button" class="wellness-choice" onclick="setWellnessValue('stress',3,this)">3<span>Moderat</span></button><button type="button" class="wellness-choice" onclick="setWellnessValue('stress',4,this)">4<span>Alt</span></button><button type="button" class="wellness-choice" onclick="setWellnessValue('stress',5,this)">5<span>Molt alt</span></button></div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="wellEnergy">Energia</label>
+          <input type="hidden" id="wellEnergy"><div class="wellness-scale" data-field="energy"><button type="button" class="wellness-choice" onclick="setWellnessValue('energy',1,this)">1<span>Molt baixa</span></button><button type="button" class="wellness-choice" onclick="setWellnessValue('energy',2,this)">2<span>Baixa</span></button><button type="button" class="wellness-choice" onclick="setWellnessValue('energy',3,this)">3<span>Normal</span></button><button type="button" class="wellness-choice" onclick="setWellnessValue('energy',4,this)">4<span>Alta</span></button><button type="button" class="wellness-choice" onclick="setWellnessValue('energy',5,this)">5<span>Molt alta</span></button></div>
+        </div>
+        <button type="button" class="btn btn-primary btn-block" onclick="saveWellness()">💾 Desar benestar</button>
+        <div class="small-note" style="margin-top:8px;">Pots deixar camps sense omplir. Les dades s'associen a la data seleccionada.</div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">🎯 Readiness i adaptació</div></div>
+        <div id="readinessPanel"></div>
+        <div id="adaptationPanel" style="margin-top:12px;"></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">📊 Càrrega d'entrenament</div></div>
+        <div class="small-note" style="margin-bottom:10px;">Consulta el volum extern i les mètriques de càrrega acumulada.</div>
+        <button type="button" class="btn btn-outlined btn-block" onclick="switchTab('volume')">Obrir anàlisi de volum →</button>
+      </div>
+    </section>
+
+    <section id="view-backup" class="view-section">
+      <div class="card-elevated">
+        <div class="card-header">
+          <div>
+            <div class="card-title">☁ Sincronització Firebase Cloud</div>
+            <div class="card-subtitle">Mode local actiu (sense sessió iniciada)</div>
+          </div>
+        </div>
+        <div id="cloudLoggedOutBox">
+          <p class="small-note" style="margin-bottom:10px;">Inicia sessió amb Google per sincronitzar. Si no inicies sessió, l'app funciona 100% en local.</p>
+          <button type="button" class="btn btn-primary btn-block" onclick="signInWithGoogle()">🔑 Iniciar sessió amb Google</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title" style="margin-bottom:6px;">💾 Còpia de Seguretat JSON</div>
+        <p class="small-note" style="margin-bottom:10px;">Exporta o restaura tota la base de dades local.</p>
+        <div class="action-row">
+          <button type="button" class="btn btn-primary btn-sm" onclick="downloadJsonBackup()">⬇ Descarregar JSON</button>
+          <button type="button" class="btn btn-tonal btn-sm" onclick="copyJsonBackup()">📋 Copiar JSON</button>
+          <label class="btn btn-outlined btn-sm" style="cursor:pointer;">⬆ Importar fitxer <input type="file" accept=".json,application/json" style="display:none;" onchange="importJsonFile(event)" /></label>
+        </div>
+        <div class="form-group" style="margin-top:10px;">
+          <textarea id="jsonPasteInput" class="form-control" rows="3" placeholder="Enganxa aquí el text JSON per restaurar..."></textarea>
+          <button type="button" class="btn btn-secondary btn-sm" style="margin-top:6px;" onclick="importJsonText()">Restaurar des del text</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <button type="button" class="nav-item active" id="nav-today" onclick="switchTab('today')"><span class="nav-icon">🏋️</span><span>Avui</span></button>
+    <button type="button" class="nav-item" id="nav-calendar" onclick="switchTab('calendar')"><span class="nav-icon">📅</span><span>Calendari</span></button>
+    <button type="button" class="nav-item" id="nav-prs" onclick="switchTab('prs')"><span class="nav-icon">🏆</span><span>Marques</span></button>
+    <button type="button" class="nav-item" id="nav-wellness" onclick="switchTab('wellness')"><span class="nav-icon">💚</span><span>Benestar</span></button>
+    <button type="button" class="nav-item" id="nav-backup" onclick="switchTab('backup')"><span class="nav-icon">☁</span><span>Backup</span></button>
+  </nav>
+
+  <!-- MODALS -->
+  <div class="modal-backdrop" id="modalMacro" onclick="backdropClose(event, 'modalMacro')">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div class="modal-title">✦ Estructura del programa</div>
+        <button type="button" class="icon-btn" onclick="closeModal('modalMacro')">✕</button>
+      </div>
+      <p class="small-note" style="margin-bottom:10px;">Programació contínua de 5 cicles × 12 setmanes = 60 setmanes, repetible amb macroPass acumulatiu. Adaptada a guàrdies 24h + Z2 progressiva + prehabilitació diària + tests periòdics.</p>
+      <div class="w-block">
+        <div class="w-block-tag">6 slots / 2 blocs de guàrdia</div>
+        <div class="w-block-title">Equilibri setmanal</div>
+        <div class="w-block-desc">• Slot 0: Z2 + suport (Bloc A · post)\n• Slot 1: Força tracció + metcon (Bloc A · desc2)\n• Slot 2: Força squat/press + accessoris (Bloc A · desc3)\n• Slot 3: Z2 + gimnàstics (Bloc B · post)\n• Slot 4: Oly + Deadlift + metcon (Bloc B · desc2)\n• Slot 5: Engine/Long Metcon + Z2 (Bloc B · desc3)\n\nResultat: 2 oly, 2 força, 2 Z2, 2 metcons + prehab diària (al principi de cada sessió).</div>
+      </div>
+      <div class="w-block block-test">
+        <div class="w-block-tag">Tests · Setmanes 6, 12, 24, 36, 48, 60</div>
+        <div class="w-block-desc">• 1RM Snatch, C&J, Back Squat, Deadlift, Bench, Press\n• 5K run time trial\n• Benchmark metcon rotatiu (Fran, Grace, Cindy, Murph)\n• Resultats es guarden automàticament com a PRs</div>
+      </div>
+      <div class="w-block block-rec">
+        <div class="w-block-tag">Adaptació contínua</div>
+        <div class="w-block-desc">• Readiness: -5% per guàrdia dura (8d), -10% per sessió no completada (7d), mínim 0.75\n• RPE auto-regulació: >8.5 → -5%, >8.0 → -3%, <6.0 → +5%\n• Age adjustment: 0.85-1.0 segons edat\n• Volum real: kg × reps × sèries (calculat per bloc)\n• MacroBonus: +2% per cada 300 sessions (sostre +15%)\n• Cadència de guàrdies: pots especificar N-M lliurement o marcar dies concrets amb overrides</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="modalShift" onclick="backdropClose(event, 'modalShift')">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div class="modal-title">⚙ Configuració de Guàrdies 24h</div>
+        <button type="button" class="icon-btn" onclick="closeModal('modalShift')">✕</button>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="shiftProgramStartInput">Data d'inici del programa:</label>
+        <div style="display: flex; gap: 8px; align-items: stretch;">
+          <input type="date" id="shiftProgramStartInput" class="form-control" style="flex: 1;" />
+          <button type="button" class="btn btn-tonal btn-sm" onclick="saveProgramStartFromShiftModal()">Desar</button>
+        </div>
+      </div>
+      <div class="divider"></div>
+      <p class="small-note" style="margin-bottom: 10px;">
+        Pots especificar qualsevol cadència: <strong>N dies de guàrdia seguits / M dies lliures seguits</strong>. Exemples: 1-3 (1 guàrdia cada 4 dies), 1-5, 2-3, 3-2, 1-7...
+      </p>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label" for="shiftOnDays">Dies de guàrdia seguits (N):</label>
+          <input type="number" min="1" max="7" step="1" id="shiftOnDays" class="form-control" value="1" oninput="updateShiftPatternPreview()" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="shiftOffDays">Dies lliures seguits (M):</label>
+          <input type="number" min="1" max="14" step="1" id="shiftOffDays" class="form-control" value="3" oninput="updateShiftPatternPreview()" />
+        </div>
+      </div>
+      <div class="pattern-preview" id="shiftPatternPreview">Patró: 1-3 (cicle 4 dies)</div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label" for="shiftEffectiveDate">Data efectiva:</label>
+          <input type="date" id="shiftEffectiveDate" class="form-control" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" style="visibility: hidden;">Acció</label>
+          <button type="button" class="btn btn-primary btn-block" onclick="saveShiftRule()">+ Afegir regla</button>
+        </div>
+      </div>
+      <div class="divider"></div>
+      <div class="form-label">Historial de regles (més recent primer):</div>
+      <div id="shiftHistoryList"></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="modalShiftOverride" onclick="backdropClose(event, 'modalShiftOverride')">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div class="modal-title">✏️ Canviar torn manualment</div>
+        <button type="button" class="icon-btn" onclick="closeModal('modalShiftOverride')">✕</button>
+      </div>
+      <p class="small-note" id="overrideDateText" style="margin-bottom:10px;">—</p>
+      <div class="form-group">
+        <label class="form-label">Tipus de dia:</label>
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          <label class="pr-item" style="cursor:pointer; margin:0;">
+            <input type="radio" name="overrideType" value="guard" />
+            <strong>🚒 Guàrdia 24h</strong>
+            <div class="small-note">Dia de guàrdia al parc.</div>
+          </label>
+          <label class="pr-item" style="cursor:pointer; margin:0;">
+            <input type="radio" name="overrideType" value="post" />
+            <strong>🌅 Post-Guàrdia</strong>
+            <div class="small-note">Dia de recuperació després de guàrdia.</div>
+          </label>
+          <label class="pr-item" style="cursor:pointer; margin:0;">
+            <input type="radio" name="overrideType" value="off" />
+            <strong>😴 Descans (no entrenar)</strong>
+            <div class="small-note">Dia lliure sense entrenament.</div>
+          </label>
+          <label class="pr-item" style="cursor:pointer; margin:0;">
+            <input type="radio" name="overrideType" value="train" checked />
+            <strong>💪 Entrenament normal</strong>
+            <div class="small-note">Força dia d'entrenament.</div>
+          </label>
+        </div>
+      </div>
+      <div class="action-row">
+        <button type="button" class="btn btn-primary btn-block" onclick="applyShiftOverride()">Aplicar</button>
+        <button type="button" class="btn btn-outlined btn-sm btn-block" onclick="clearShiftOverride()">Esborrar override d'aquest dia</button>
+      </div>
+      <div class="divider"></div>
+      <div class="form-label">Overrides actius:</div>
+      <div id="shiftOverrideList"></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="modalAdjust" onclick="backdropClose(event, 'modalAdjust')">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div class="modal-title">⏸ Reajustar dia no entrenat</div>
+        <button type="button" class="icon-btn" onclick="closeModal('modalAdjust')">✕</button>
+      </div>
+      <p class="small-note" id="adjustDateText" style="margin-bottom:10px;">—</p>
+      <div class="form-group">
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          <label class="pr-item" style="cursor:pointer; margin:0;">
+            <input type="radio" name="adjustStrategy" value="cascade" checked />
+            <strong>1. Desplaçar programa en cascada (+1 dia)</strong>
+            <div class="small-note">L'estímul exacte es recupera al següent dia hàbil.</div>
+          </label>
+          <label class="pr-item" style="cursor:pointer; margin:0;">
+            <input type="radio" name="adjustStrategy" value="skip" />
+            <strong>2. Ometre sessió i mantenir calendari</strong>
+            <div class="small-note">Marca el dia com a descans extraordinari.</div>
+          </label>
+        </div>
+      </div>
+      <button type="button" class="btn btn-primary btn-block" onclick="applyAdjustment()">Aplicar</button>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="modalPauseProgram" onclick="backdropClose(event, 'modalPauseProgram')">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div class="modal-title">⏸ Pausar programa</div>
+        <button type="button" class="icon-btn" onclick="closeModal('modalPauseProgram')">✕</button>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="pauseReasonSelect">Motiu:</label>
+        <select id="pauseReasonSelect" class="form-control">
+          <option value="Vacances">Vacances / Viatge</option>
+          <option value="Malaltia">Malaltia / Recuperació</option>
+          <option value="Molèstia física">Molèstia física / Descàrrega</option>
+          <option value="Altres">Altres motius</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="pauseResumeDate">Data prevista de represa:</label>
+        <input type="date" id="pauseResumeDate" class="form-control" />
+      </div>
+      <button type="button" class="btn btn-primary btn-block" onclick="saveProgramPause()">Confirmar pausa</button>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="modalProfile" onclick="backdropClose(event, 'modalProfile')">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div class="modal-title">👤 Perfil Biomètric</div>
+        <button type="button" class="icon-btn" onclick="closeModal('modalProfile')">✕</button>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label" for="profWeight">Pes (kg):</label>
+          <input type="number" step="0.1" id="profWeight" class="form-control" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="profBirthYear">Any naixement:</label>
+          <input type="number" id="profBirthYear" class="form-control" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="profProgramStart">Inici programa:</label>
+        <input type="date" id="profProgramStart" class="form-control" />
+      </div>
+      <button type="button" class="btn btn-primary btn-block" onclick="saveProfile()">Desar perfil</button>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="modalPrDetail" onclick="backdropClose(event, 'modalPrDetail')">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div class="modal-title" id="prModalTitle">Actualitzar PR</div>
+        <button type="button" class="icon-btn" onclick="closeModal('modalPrDetail')">✕</button>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label" for="prNewValue" id="prNewValueLabel">Nou registre:</label>
+          <input type="number" step="0.5" id="prNewValue" class="form-control" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="prNewDate">Data:</label>
+          <input type="date" id="prNewDate" class="form-control" />
+        </div>
+      </div>
+      <button type="button" class="btn btn-primary btn-block" onclick="savePrEntry()">Desar marca</button>
+      <div class="divider"></div>
+      <div id="prHistoryChart" style="margin:8px 0;"></div>
+      <div id="prHistoryList"></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="modalAddMovement" onclick="backdropClose(event, 'modalAddMovement')">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div class="modal-title">+ Nou exercici</div>
+        <button type="button" class="icon-btn" onclick="closeModal('modalAddMovement')">✕</button>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="newMovName">Nom:</label>
+        <input type="text" id="newMovName" class="form-control" />
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label" for="newMovCat">Categoria:</label>
+          <select id="newMovCat" class="form-control">
+            <option value="Força">Força</option>
+            <option value="Olímpics">Olímpics</option>
+            <option value="Híbrid">Híbrid</option>
+            <option value="Gimnàstics">Gimnàstics</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="newMovUnit">Unitat:</label>
+          <select id="newMovUnit" class="form-control">
+            <option value="kg">Pes (kg)</option>
+            <option value="reps">Repeticions</option>
+            <option value="sec">Temps (segons)</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="newMovVal">Marca inicial:</label>
+        <input type="number" step="0.5" id="newMovVal" class="form-control" />
+      </div>
+      <button type="button" class="btn btn-primary btn-block" onclick="createMovement()">Crear</button>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="modalBenchmark" onclick="backdropClose(event, 'modalBenchmark')">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div class="modal-title" id="benchmarkModalTitle">Guardar resultat</div>
+        <button type="button" class="icon-btn" onclick="closeModal('modalBenchmark')">✕</button>
+      </div>
+      <p class="small-note" id="benchmarkModalDesc" style="margin-bottom:10px;">—</p>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label" for="benchmarkValue">Resultat:</label>
+          <input type="number" step="0.1" id="benchmarkValue" class="form-control" oninput="validateBenchmarkInput()" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="benchmarkUnitLabel">Unitat:</label>
+          <input type="text" id="benchmarkUnitLabel" class="form-control" disabled />
+        </div>
+      </div>
+      <div class="range-warn" id="benchmarkRangeWarn"></div>
+      <div class="form-group">
+        <label class="form-label" for="benchmarkDate">Data:</label>
+        <input type="date" id="benchmarkDate" class="form-control" />
+      </div>
+      <button type="button" class="btn btn-primary btn-block" onclick="saveBenchmarkResult()">Guardar com a PR</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toastMsg"></div>
+
+</body>
+</html>
