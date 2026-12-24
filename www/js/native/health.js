@@ -58,13 +58,13 @@ async function importHeartRate() {
     if (!workouts.length) return showToast('No hi ha cap entrenament del rellotge este dia');
     const longest = workouts.sort((a, b) => b.duration - a.duration)[0];
     const { samples } = await Health.readSamples({ dataType: 'heartRate', startDate: longest.startDate, endDate: longest.endDate, limit: 20000 });
-    if (!samples.length) return showToast('L\'entrenament no té dades de FC');
     if (date !== selectedDate) return;
+    document.getElementById('sessionDuration').value = Math.round(longest.duration / 60);
+    (appState.logs[date] ||= { completed: false, notes: '', volumeKg: 0 }).startTime = longest.startDate;
+    if (!samples.length) { saveSessionMetrics(); return showToast('Durada importada; l\'entrenament no té dades de FC'); }
     const values = samples.map(s => s.value);
     document.getElementById('sessionHrAverage').value = Math.round(values.reduce((a, b) => a + b, 0) / values.length);
     document.getElementById('sessionHrMax').value = Math.round(Math.max(...values));
-    document.getElementById('sessionDuration').value = Math.round(longest.duration / 60);
-    (appState.logs[date] ||= { completed: false, notes: '', volumeKg: 0 }).startTime = longest.startDate;
     saveSessionMetrics();
     showToast('FC i durada importades');
   } catch (e) { showToast(e.message); }

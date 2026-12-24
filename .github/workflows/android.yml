@@ -22,6 +22,13 @@ jobs:
         run: |
           test -n "$KEY" || { echo "Falta el secret DEBUG_KEYSTORE_B64"; exit 1; }
           mkdir -p ~/.android && echo "$KEY" | base64 -d > ~/.android/debug.keystore
+      - name: Entrada amb Google
+        run: |
+          sed -i 's/^ext {/ext {\n    rgcfaIncludeGoogle = true/' android/variables.gradle
+          grep rgcfaIncludeGoogle android/variables.gradle
+          if [ -f google-services.json ]; then cp google-services.json android/app/; else echo "::warning::Falta google-services.json: l'entrada amb Google no funcionarà"; fi
+          echo "Empremta per a Firebase:"
+          keytool -list -v -keystore ~/.android/debug.keystore -storepass android -alias androiddebugkey | grep SHA1
       - run: cd android && ./gradlew assembleDebug
       - uses: actions/upload-artifact@v4
         with:
