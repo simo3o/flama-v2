@@ -1,8 +1,9 @@
-const CACHE = 'flama-v12';
+const CACHE = 'flama-v13';
 const ASSETS = [
   './',
   './index.html',
   './manifest.json',
+  './assets/flame.svg',
   './css/styles.css',
   './js/engine/adaptation.js',
   './js/config.js',
