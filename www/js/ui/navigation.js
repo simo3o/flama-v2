@@ -8,6 +8,7 @@ function switchTab(tab) {
   if (sec) sec.classList.add('active');
   if (nav) nav.classList.add('active');
   if (tab === 'calendar') renderCalendar();
+  if (tab === 'wellness' && isNativeApp()) importHealth(true);
   if (tab === 'prs') renderPRs();
   if (tab === 'volume' || tab === 'wellness') { renderVolume(); loadWellnessForm(selectedDate); const label=document.getElementById('wellnessDateLabel'); if(label) label.textContent=`Benestar · ${formatDateCatalan(selectedDate)}`; }
 }

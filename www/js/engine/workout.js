@@ -6,6 +6,8 @@ function cacheBlocks(key, blocks) {
     const oldestKeys = [..._blocksCache.keys()].slice(0, 50);
     oldestKeys.forEach(k => _blocksCache.delete(k));
   }
+  // La prehabilitació es fa abans d'entrenar: va sempre la primera.
+  blocks.sort((a, b) => (b.blockClass === 'block-prehab') - (a.blockClass === 'block-prehab'));
   _blocksCache.set(key, blocks);
 }
 function buildWorkoutBlocks(ymd, track, shift, ctx) {
