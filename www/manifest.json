@@ -1,7 +1,7 @@
 {
   "name": "Flama híbrid",
   "short_name": "Flama",
-  "description": "Programació de CrossFit adaptada a guàrdies 24h amb Zona 2 progressiva i prehabilitació diària",
+  "description": "Programació de Funcional adaptada a guàrdies 24h amb Zona 2 progressiva i prehabilitació diària",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

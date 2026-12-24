@@ -63,8 +63,10 @@ async function importHeartRate() {
     const values = samples.map(s => s.value);
     document.getElementById('sessionHrAverage').value = Math.round(values.reduce((a, b) => a + b, 0) / values.length);
     document.getElementById('sessionHrMax').value = Math.round(Math.max(...values));
+    document.getElementById('sessionDuration').value = Math.round(longest.duration / 60);
+    (appState.logs[date] ||= { completed: false, notes: '', volumeKg: 0 }).startTime = longest.startDate;
     saveSessionMetrics();
-    showToast('FC importada');
+    showToast('FC i durada importades');
   } catch (e) { showToast(e.message); }
 }
 
@@ -78,6 +80,22 @@ function dailyAverages(samples) {
   }
   const best = Object.values(sources).sort((a, b) => Object.keys(b).length - Object.keys(a).length)[0] || {};
   return Object.fromEntries(Object.entries(best).map(([d, v]) => [d, Math.round(v.reduce((a, b) => a + b, 0) / v.length * 10) / 10]));
+}
+
+const HEALTH_FIELDS = { sleep: 'son', rhr: 'FC en repòs', hrv: 'VFC' };
+const missingHealth = date => Object.keys(HEALTH_FIELDS).filter(k => !(appState.readiness.daily[date]?.[k] > 0));
+const healthRuns = {};
+// Una sola lectura alhora per data, i com a molt una d'automàtica cada 5 minuts.
+function ensureHealth(date = selectedDate) {
+  const run = healthRuns[date] ||= { at: 0, busy: null };
+  if (run.busy || !missingHealth(date).length || Date.now() - run.at < 300000) return run.busy;
+  run.at = Date.now();
+  return run.busy = importHealth(true).finally(() => { run.busy = null; });
+}
+function applyPendingAdjustment(date) {
+  if (missingHealth(date).length || !appState.adaptation.enabled || date < toYMD(new Date())) return;
+  runAdaptation(date);
+  if (appState.adaptation.pending[date]) applyAdaptation(date, true);
 }
 
 // silent: lectura automàtica, només si ja hi ha permisos i sense avisos.
@@ -106,8 +124,11 @@ async function importHealth(silent) {
     appState.readiness.lastSync = new Date().toISOString();
     saveState();
     if (daily[date] && appState.adaptation.enabled) { runAdaptation(date); saveState(); }
+    applyPendingAdjustment(date);
+    const missing = missingHealth(date);
+    if (missing.length) showToast(`Dades de Health Connect incompletes: falta ${missing.map(k => HEALTH_FIELDS[k]).join(', ')}`);
     renderToday(); renderVolume(); loadWellnessForm(selectedDate);
-    if (!silent) showToast(daily[date] ? 'Dades de Health Connect actualitzades' : 'Health Connect no té dades d\'este dia');
+    if (!silent) !missing.length && showToast('Dades de Health Connect completes');
   } catch (e) { if (!silent) showToast(e.message); }
 }
 
@@ -133,7 +154,7 @@ function renderRecoverySignals(date) {
   el.textContent = lines.join(' · ');
 }
 
-if (isNativeApp()) window.addEventListener('load', () => importHealth(true));
+if (isNativeApp()) window.addEventListener('load', () => ensureHealth());
 
 async function shareBackup() {
   try {

@@ -35,7 +35,7 @@ function renderToday() {
       recoveryBadge.style.display = 'block';
     } else if (Number.isFinite(Number(appliedRecovery)) && Number(appliedRecovery) < 1) {
       const pct = Math.round((1 - Number(appliedRecovery)) * 100);
-      recoveryBadge.innerHTML = `<span class="recovery-status">💚 Sessió adaptada: -${pct}% per recuperació</span>`;
+      recoveryBadge.innerHTML = `<button type="button" class="recovery-status" onclick="removeAdjustment()">💚 Sessió adaptada: -${pct}% per recuperació ✕</button>`;
       recoveryBadge.style.display = 'block';
     } else if (historyRecovery?.status === 'approved' || historyRecovery?.status === 'applied_automatically') {
       const pct = Math.round((1 - (Number(historyRecovery.factor) || 1)) * 100);
@@ -45,7 +45,7 @@ function renderToday() {
   }
   const btnCF = document.getElementById('dayTrackCF');
   const btnHY = document.getElementById('dayTrackHY');
-  if (btnCF) btnCF.classList.toggle('active', activeTrack === 'crossfit');
+  if (btnCF) btnCF.classList.toggle('active', activeTrack === 'funcional');
   if (btnHY) btnHY.classList.toggle('active', activeTrack === 'hybrid');
   const overrideNotice = document.getElementById('dayTrackOverrideNotice');
   if (overrideNotice) overrideNotice.style.display = appState.dayTracks[selectedDate] ? 'block' : 'none';
@@ -136,6 +136,11 @@ function saveSessionMetrics() {
   const hrAverage = Number(document.getElementById('sessionHrAverage')?.value);
   const hrMax = Number(document.getElementById('sessionHrMax')?.value);
   if (Number.isFinite(duration) && duration >= 1 && duration <= 1440) log.durationMin = duration; else delete log.durationMin;
+  // Inici i final coherents amb la durada (es conserva l'hora d'inici si ja es coneix).
+  if (log.durationMin) {
+    const start = Date.parse(log.startTime) || (selectedDate === toYMD(new Date()) ? Date.now() - log.durationMin * 60000 : NaN);
+    if (start) { log.startTime = new Date(start).toISOString(); log.endTime = new Date(start + log.durationMin * 60000).toISOString(); }
+  } else { delete log.startTime; delete log.endTime; }
   if (Number.isFinite(hrAverage) && hrAverage >= 30 && hrAverage <= 250) log.hrAverage = hrAverage; else delete log.hrAverage;
   if (Number.isFinite(hrMax) && hrMax >= 30 && hrMax <= 260) log.hrMax = hrMax; else delete log.hrMax;
   const rpe = Number(document.getElementById('rpeSlider')?.value);

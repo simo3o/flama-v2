@@ -420,3 +420,11 @@ textarea.form-control { height: auto; min-height: 60px; line-height: 1.45; }
 .native-only { display: none !important; }
 .native-app .native-only { display: block !important; margin-bottom: 8px; }
 .hidden { display: none !important; }
+
+[data-theme="dark"] { color-scheme: dark; --md-sys-color-primary: #FFB59F; --md-sys-color-on-primary: #5F1500; --md-sys-color-primary-container: #862200; --md-sys-color-on-primary-container: #FFDBCF; --md-sys-color-secondary-container: #3C4758; --md-sys-color-on-secondary-container: #D7E3F7; --md-sys-color-surface: #1A1210; --md-sys-color-surface-container-low: #231A17; --md-sys-color-surface-container: #271E1B; --md-sys-color-surface-container-high: #322825; --md-sys-color-surface-container-highest: #3D322F; --md-sys-color-on-surface: #F1DFDA; --md-sys-color-on-surface-variant: #D8C2BC; --md-sys-color-outline: #A08C87; --md-sys-color-outline-variant: #53433F; --md-sys-color-success-container: #0F5223; --md-sys-color-on-success-container: #B1F1B7; --md-sys-color-warning-container: #5C4200; --md-sys-color-on-warning-container: #FFDEA6; --md-sys-color-error-container: #93000A; --md-sys-color-on-error-container: #FFDAD6; --md-sys-color-tertiary-container: #004F58; --md-sys-color-on-tertiary-container: #97F0FF; }
+[data-theme="dark"] .cal-cell.is-guard,
+[data-theme="dark"] .cal-cell.is-post,
+[data-theme="dark"] .cal-cell.is-paused,
+[data-theme="dark"] .cal-cell.is-test,
+[data-theme="dark"] .cal-cell.is-off { background: var(--md-sys-color-surface-container-high); color: var(--md-sys-color-on-surface); }
+button.recovery-status { border: 0; cursor: pointer; font: inherit; }

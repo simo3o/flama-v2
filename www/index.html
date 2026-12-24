@@ -44,6 +44,7 @@
   <script src="./js/ui/navigation.js" defer></script>
   <script src="./js/native/health.js" defer></script>
   <script src="./js/cloud/firebase.js" defer></script>
+  <script src="./js/ui/theme.js" defer></script>
   <script src="./js/main.js" defer></script>
 
   <style>
@@ -67,13 +68,13 @@
         <span>Flama híbrid</span>
       </div>
       <div class="top-chips">
-        <button type="button" class="chip-btn" id="btnShiftChip" onclick="openModal('modalShift')">⚙ Torn 1-3</button>
+        <button type="button" class="chip-btn" id="btnShiftChip" onclick="switchTab('backup')">⚙ Torn 1-3</button>
         <button type="button" class="chip-btn" id="btnCloudChip" onclick="switchTab('backup')">☁ Local</button>
       </div>
     </div>
     <div class="app-bar-row">
       <div class="segmented-control" role="group" aria-label="Track global">
-        <button type="button" class="seg-btn active" id="globalTrackCF" onclick="setGlobalTrack('crossfit')">🏋️ CrossFit</button>
+        <button type="button" class="seg-btn active" id="globalTrackCF" onclick="setGlobalTrack('funcional')">🏋️ Funcional</button>
         <button type="button" class="seg-btn" id="globalTrackHY" onclick="setGlobalTrack('hybrid')">⚡ Híbrid</button>
       </div>
       <span class="small-note" id="profileSummaryBadge">83 kg · 44 anys</span>
@@ -99,7 +100,7 @@
         <div class="card-header">
           <div id="todayShiftBadgeWrap"></div>
           <div class="segmented-control">
-            <button type="button" class="seg-btn" id="dayTrackCF" onclick="setDayTrack('crossfit')">CrossFit</button>
+            <button type="button" class="seg-btn" id="dayTrackCF" onclick="setDayTrack('funcional')">Funcional</button>
             <button type="button" class="seg-btn" id="dayTrackHY" onclick="setDayTrack('hybrid')">Híbrid</button>
           </div>
         </div>
@@ -300,6 +301,19 @@
     </section>
 
     <section id="view-backup" class="view-section">
+      <div class="card"><div class="card-title">🎨 Aparença</div>
+        <select class="form-control" id="themeSelect" onchange="setTheme(this.value)">
+          <option value="system">Seguir el sistema</option><option value="light">Clar</option><option value="dark">Fosc</option>
+        </select></div>
+      <div class="card"><div class="card-title">🗓️ Torns i cadències</div>
+        <button type="button" class="btn btn-tonal btn-block" onclick="openModal('modalShift')">Configurar torn de guàrdia</button>
+        <button type="button" class="btn btn-tonal btn-block" onclick="openModal('modalProfile')">Editar perfil</button></div>
+      <div class="card"><div class="card-title">💚 Ajustos per descans i recuperació</div>
+        <div class="form-group"><label><input type="checkbox" id="adaptationEnabled" onchange="configureAdaptation(document.getElementById('adaptationEnabled').checked, document.getElementById('autoMinorAdapt').checked)"> Activar motor d’adaptació</label></div>
+        <div class="form-group"><label><input type="checkbox" id="autoMinorAdapt" onchange="configureAdaptation(document.getElementById('adaptationEnabled').checked, document.getElementById('autoMinorAdapt').checked)"> Aplicar automàticament ajustos menors (-5%)</label></div>
+        <div class="small-note">Redueix amb benestar baix, o quan la VFC i la FC en repòs ixen alhora del normal. Amb totes les dades de Health Connect del dia, l’ajust s’aplica sol.</div></div>
+      <div class="card native-only"><div class="card-title">🔄 Health Connect</div>
+        <button type="button" class="btn btn-tonal btn-block" onclick="importHealth()">Sincronitzar ara</button></div>
       <div class="card">
         <h3>☁️ Còpia al núvol</h3>
         <div class="small-note" id="cloudStatus">Sense sessió</div>
@@ -351,7 +365,7 @@
     <button type="button" class="nav-item" id="nav-calendar" onclick="switchTab('calendar')"><span class="nav-icon">📅</span><span>Calendari</span></button>
     <button type="button" class="nav-item" id="nav-prs" onclick="switchTab('prs')"><span class="nav-icon">🏆</span><span>Marques</span></button>
     <button type="button" class="nav-item" id="nav-wellness" onclick="switchTab('wellness')"><span class="nav-icon">💚</span><span>Benestar</span></button>
-    <button type="button" class="nav-item" id="nav-backup" onclick="switchTab('backup')"><span class="nav-icon">☁</span><span>Backup</span></button>
+    <button type="button" class="nav-item" id="nav-backup" onclick="switchTab('backup')"><span class="nav-icon">⚙</span><span>Configuració</span></button>
   </nav>
 
   <!-- MODALS -->
