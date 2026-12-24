@@ -24,6 +24,8 @@ jobs:
           test -n "$GOOGLE_SERVICES_JSON" || { echo "Falta el secret GOOGLE_SERVICES_JSON"; exit 1; }
           node -e 'const fs = require("fs"); const web = JSON.parse(process.env.FIREBASE_WEB_CONFIG); fs.writeFileSync("www/js/cloud/firebase-config.js", "window.FIREBASE_CONFIG = " + JSON.stringify(web) + ";\n"); const android = JSON.parse(process.env.GOOGLE_SERVICES_JSON); fs.writeFileSync("google-services.json", JSON.stringify(android, null, 2) + "\n");'
       - run: npx cap add android && npx cap sync android
+      - name: Genera les icones de l'app des de resources/
+        run: npx -y @capacitor/assets generate --android --iconBackgroundColor '#FCF8F8' --splashBackgroundColor '#FCF8F8' --splashBackgroundColorDark '#FCF8F8'
       - name: Clau de signatura fixa
         env:
           KEY: ${{ secrets.DEBUG_KEYSTORE_B64 }}
