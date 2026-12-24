@@ -20,7 +20,7 @@ function goToday() { selectedDate = toYMD(new Date()); renderToday(); if (docume
 /* =========================================================
    BACKUP
    ========================================================= */
-function downloadJsonBackup() { const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' }); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = `flama-backup-${toYMD(new Date())}.json`; a.click(); URL.revokeObjectURL(url); }
+function downloadJsonBackup() { if (isNativeApp()) return shareBackup(); const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' }); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = `flama-backup-${toYMD(new Date())}.json`; a.click(); URL.revokeObjectURL(url); }
 function copyJsonBackup() { navigator.clipboard.writeText(JSON.stringify(appState)).then(() => showToast('JSON copiat')); }
 function importJsonFile(ev) { const f = ev.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = (e) => { try { appState = sanitizeState(JSON.parse(e.target.result)); saveState(); renderAll(); showToast('Backup importat'); } catch (err) { showToast('Error important'); } }; r.readAsText(f); }
 function importJsonText() { const txt = document.getElementById('jsonPasteInput').value; try { appState = sanitizeState(JSON.parse(txt)); saveState(); renderAll(); showToast('Backup importat'); } catch (err) { showToast('JSON invàlid'); } }

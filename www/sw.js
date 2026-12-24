@@ -1,4 +1,4 @@
-const CACHE = 'flama-v4';
+const CACHE = 'flama-v5';
 const ASSETS = [
   './',
   './index.html',
@@ -23,6 +23,7 @@ const ASSETS = [
   './js/ui/settings.js',
   './js/ui/session.js',
   './js/ui/navigation.js',
+  './js/native/health.js',
   './js/main.js'
 ];
 
