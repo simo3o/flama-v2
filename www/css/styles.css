@@ -190,6 +190,7 @@ body {
 .settings-view textarea.form-control { height: auto; min-height: 56px; }
 .settings-view .form-group { margin-bottom: 8px; }
 .settings-view .action-row { gap: 6px; margin-top: 8px; }
+.settings-view .card > .btn-block + .btn-block { margin-top: 8px; }
 .settings-view .small-note { font-size: 0.72rem; }
 
 /* ===== WORKOUT BLOCKS ===== */
