@@ -1,6 +1,6 @@
 # 🔥 Flama híbrid
 
-> Programació de CrossFit adaptada a torns de guàrdia 24h, amb progressió anual, Zona 2 aeròbica i prehabilitació diària.
+> Programació de Funcional adaptada a torns de guàrdia 24h, amb progressió anual, Zona 2 aeròbica i prehabilitació diària.
 
 [![PWA](https://img.shields.io/badge/PWA-ready-E65100)](https://web.dev/progressive-web-apps/)
 [![Offline](https://img.shields.io/badge/offline-ready-1B6D32)](https://developer.mozilla.org/en-US/docs/Web/API/Service_Worker_API)
@@ -11,7 +11,7 @@
 
 ## 📖 Què és?
 
-**Flama híbrid** és una aplicació web progressiva (PWA) per a atletes de CrossFit que treballen amb torns de guàrdia de 24 hores (bombers, sanitaris, policies, etc.). Genera automàticament un programa d'entrenament **equilibrat i progressiu** que s'adapta al teu calendari real de guàrdies, pauses i fatiga.
+**Flama híbrid** és una aplicació web progressiva (PWA) per a atletes de Funcional que treballen amb torns de guàrdia de 24 hores (bombers, sanitaris, policies, etc.). Genera automàticament un programa d'entrenament **equilibrat i progressiu** que s'adapta al teu calendari real de guàrdies, pauses i fatiga.
 
 No és un "workout of the day" aleatori. És un **motor de programació** basat en periodització per blocs (5 cicles de 12 setmanes = 60 setmanes, repetible indefinidament) amb:
 
@@ -44,7 +44,7 @@ No és un "workout of the day" aleatori. És un **motor de programació** basat 
 - Vista mensual amb codi de colors (guàrdia, post-guàrdia, test, pausa, override)
 - Pausa del programa per vacances, malaltia o molèsties
 - "No puc entrenar avui" amb cascade (l'estímul exacte es recupera al següent dia hàbil) o skip
-- Mode híbrid vs CrossFit per a cada dia
+- Mode híbrid vs Funcional per a cada dia
 
 ### 🏆 Marques i progressió
 

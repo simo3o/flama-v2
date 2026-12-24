@@ -146,7 +146,7 @@ function updateProfileBadge() { const el = document.getElementById('profileSumma
 /* =========================================================
    TRACK SWITCHES
    ========================================================= */
-function setGlobalTrack(track) { appState.globalTrack = track; saveState(); document.getElementById('globalTrackCF').classList.toggle('active', track === 'crossfit'); document.getElementById('globalTrackHY').classList.toggle('active', track === 'hybrid'); renderToday(); renderCalendar(); }
+function setGlobalTrack(track) { appState.globalTrack = track; saveState(); document.getElementById('globalTrackCF').classList.toggle('active', track === 'funcional'); document.getElementById('globalTrackHY').classList.toggle('active', track === 'hybrid'); renderToday(); renderCalendar(); }
 function setDayTrack(track) { appState.dayTracks[selectedDate] = track; saveState(); renderToday(); }
 function clearDayTrack() { delete appState.dayTracks[selectedDate]; saveState(); renderToday(); }
 function setDayFatigue(level) { appState.fatigue[selectedDate] = level; saveState(); renderToday(); }

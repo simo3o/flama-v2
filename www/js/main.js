@@ -17,8 +17,8 @@ function renderAll() {
    ========================================================= */
 window._test = {
   ctxToday: () => getProgramContext(toYMD(new Date())),
-  blocksToday: (track) => buildWorkoutBlocks(toYMD(new Date()), track || 'crossfit', getShiftInfo(toYMD(new Date())), getProgramContext(toYMD(new Date()))),
-  volumeToday: (track) => estimateSessionVolume(buildWorkoutBlocks(toYMD(new Date()), track || 'crossfit', getShiftInfo(toYMD(new Date())), getProgramContext(toYMD(new Date())))),
+  blocksToday: (track) => buildWorkoutBlocks(toYMD(new Date()), track || 'funcional', getShiftInfo(toYMD(new Date())), getProgramContext(toYMD(new Date()))),
+  volumeToday: (track) => estimateSessionVolume(buildWorkoutBlocks(toYMD(new Date()), track || 'funcional', getShiftInfo(toYMD(new Date())), getProgramContext(toYMD(new Date())))),
   acrToday: () => computeAcuteChronicRatio(toYMD(new Date())),
   assertions: {
     volumeNonZeroForTrainDay: () => {
@@ -141,7 +141,7 @@ window.addEventListener('storage', (ev) => {
    INIT
    ========================================================= */
 function init() {
-  document.getElementById('globalTrackCF').classList.toggle('active', appState.globalTrack === 'crossfit');
+  document.getElementById('globalTrackCF').classList.toggle('active', appState.globalTrack === 'funcional');
   document.getElementById('globalTrackHY').classList.toggle('active', appState.globalTrack === 'hybrid');
   renderAll();
 }

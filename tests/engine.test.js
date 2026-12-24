@@ -48,3 +48,8 @@ test('poc de son, sense res més, no redueix', () => {
   assert.strictEqual(run(`FlameAdaptationEngine.evaluate({ date: '2027-02-01', wellness: { sleepHours: 4.5 } }).factor`), 1);
   assert.strictEqual(run(`FlameAdaptationEngine.evaluate({ date: '2027-02-01', wellness: { sleepHours: 4.5, energy: 1 } }).factor`), 0.85);
 });
+
+test('les dades antigues del track es migren', () => {
+  const run = load();
+  assert.strictEqual(run(`sanitizeState({ dayTracks: { '2027-01-01': 'cross' + 'fit' } }).dayTracks['2027-01-01']`), 'funcional');
+});

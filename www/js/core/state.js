@@ -28,9 +28,11 @@ function sanitizeShiftPattern(p) {
   return `${onDays}-${offDays}`;
 }
 function sanitizeState(raw) {
+  // Migració suau del nom antic del track (dades locals, backups i Firestore).
+  raw = JSON.parse(JSON.stringify(raw ?? null).replace(/"crossfit"/g, '"funcional"'));
   const defaultStart = toYMD(new Date());
   const base = {
-    updatedAt: Date.now(), globalTrack: 'crossfit',
+    updatedAt: Date.now(), globalTrack: 'funcional',
     profile: { weight: 83, birthYear: 1982, programStart: defaultStart },
     shiftHistory: [{ effectiveDate: '2026-01-01', pattern: '1-3' }],
     shiftOverrides: {},
@@ -41,7 +43,7 @@ function sanitizeState(raw) {
   };
   if (!raw || typeof raw !== 'object') return base;
   base.updatedAt = Number(raw.updatedAt) || Date.now();
-  base.globalTrack = raw.globalTrack === 'hybrid' ? 'hybrid' : 'crossfit';
+  base.globalTrack = raw.globalTrack === 'hybrid' ? 'hybrid' : 'funcional';
   if (raw.profile && typeof raw.profile === 'object') {
     base.profile.weight = Number(raw.profile.weight) || 83;
     base.profile.birthYear = Number(raw.profile.birthYear) || 1982;
@@ -70,7 +72,7 @@ function sanitizeState(raw) {
           completed: !!l.completed,
           notes: typeof l.notes === 'string' ? l.notes : '',
           volumeKg: Number.isFinite(Number(l.volumeKg)) ? Number(l.volumeKg) : 0,
-          track: (l.track === 'hybrid' || l.track === 'crossfit') ? l.track : undefined
+          track: (l.track === 'hybrid' || l.track === 'funcional') ? l.track : undefined
         };
         const durationMin = Number(l.durationMin);
         const sessionRpe = Number(l.sessionRpe);
@@ -80,12 +82,13 @@ function sanitizeState(raw) {
         if (Number.isFinite(sessionRpe) && sessionRpe >= 1 && sessionRpe <= 10) cleanLog.sessionRpe = sessionRpe;
         if (Number.isFinite(hrAverage) && hrAverage >= 30 && hrAverage <= 250) cleanLog.hrAverage = hrAverage;
         if (Number.isFinite(hrMax) && hrMax >= 30 && hrMax <= 260) cleanLog.hrMax = hrMax;
+        for (const key of ['startTime', 'endTime']) if (!Number.isNaN(Date.parse(l[key]))) cleanLog[key] = l[key];
         base.logs[k] = cleanLog;
       }
     }
   }
   if (raw.fatigue && typeof raw.fatigue === 'object') for (const k of Object.keys(raw.fatigue)) { if (isValidYMD(k) && (raw.fatigue[k]==='normal'||raw.fatigue[k]==='hard')) base.fatigue[k] = raw.fatigue[k]; }
-  if (raw.dayTracks && typeof raw.dayTracks === 'object') for (const k of Object.keys(raw.dayTracks)) { if (isValidYMD(k) && (raw.dayTracks[k]==='crossfit'||raw.dayTracks[k]==='hybrid')) base.dayTracks[k] = raw.dayTracks[k]; }
+  if (raw.dayTracks && typeof raw.dayTracks === 'object') for (const k of Object.keys(raw.dayTracks)) { if (isValidYMD(k) && (raw.dayTracks[k]==='funcional'||raw.dayTracks[k]==='hybrid')) base.dayTracks[k] = raw.dayTracks[k]; }
   if (raw.adjustments && typeof raw.adjustments === 'object') {
     for (const k of Object.keys(raw.adjustments)) {
       if (!isValidYMD(k)) continue;
@@ -118,7 +121,7 @@ function sanitizeState(raw) {
         id: String(id), date: session.date, durationMin, sessionRpe, srpe: durationMin * sessionRpe,
         hr: hr ? { average: Number.isFinite(avg) && avg >= 30 && avg <= 250 ? avg : null, max: Number.isFinite(max) && max >= 30 && max <= 260 ? max : null, source: typeof hr.source === 'string' ? hr.source : 'unknown', quality: typeof hr.quality === 'string' ? hr.quality : 'unknown' } : null,
         externalVolumeKg: Number.isFinite(Number(session.externalVolumeKg)) ? Number(session.externalVolumeKg) : 0,
-        track: session.track === 'hybrid' ? 'hybrid' : 'crossfit',
+        track: session.track === 'hybrid' ? 'hybrid' : 'funcional',
         sessionType: typeof session.sessionType === 'string' ? session.sessionType : 'training',
         source: typeof session.source === 'string' ? session.source : 'manual', updatedAt: Number(session.updatedAt) || Date.now()
       };
@@ -149,6 +152,7 @@ function sanitizeState(raw) {
     const cleanMovs = raw.movements.map(sanitizeMovement).filter(Boolean);
     if (cleanMovs.length > 0) base.movements = cleanMovs;
   }
+  if (['light','dark','system'].includes(raw?.theme)) base.theme = raw.theme;
   return base;
 }
 function loadState() { try { const raw = localStorage.getItem(STORAGE_KEY); return sanitizeState(raw ? JSON.parse(raw) : null); } catch (e) { return sanitizeState(null); } }

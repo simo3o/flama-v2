@@ -50,9 +50,9 @@ function renderVolume() {
     const autoMinor = appState.adaptation.settings?.autoMinorChanges === true || appState.adaptation.autoMinorChanges === true;
     const pending = appState.adaptation.pending?.[refDate];
     const latest = appState.adaptation.history?.[refDate] || (enabled ? buildAdaptationDecision(refDate) : null);
+    document.getElementById('adaptationEnabled').checked = enabled;
+    document.getElementById('autoMinorAdapt').checked = autoMinor;
     adaptationPanel.innerHTML = `
-      <div class="form-group"><label><input type="checkbox" ${enabled?'checked':''} onchange="configureAdaptation(this.checked, document.getElementById('autoMinorAdapt').checked)"> Activar motor d'adaptació</label></div>
-      <div class="form-group"><label><input id="autoMinorAdapt" type="checkbox" ${autoMinor?'checked':''} onchange="configureAdaptation(document.querySelector('#adaptationPanel input[type=checkbox]').checked, this.checked)"> Aplicar automàticament ajustos menors (-5%)</label></div>
       <div class="small-note">Els ajustos importants sempre requereixen confirmació. El motor no augmenta automàticament la càrrega.</div>
       ${!enabled ? '<div class="small-note" style="margin-top:8px;">Activa el motor per generar recomanacions.</div>' : ''}
       ${pending ? `<div class="card" style="margin-top:10px;padding:12px;"><strong>Cal confirmar: ${pending.title}</strong><div class="small-note">${pending.reasons.join(' · ')}</div><div class="action-row" style="margin-top:8px;"><button class="btn btn-primary btn-sm" onclick="applyAdaptation('${refDate}',true)">Aplicar ajust</button><button class="btn btn-outlined btn-sm" onclick="applyAdaptation('${refDate}',false)">Rebutjar</button></div></div>` : ''}

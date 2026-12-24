@@ -50,6 +50,13 @@ function buildAdaptationDecision(date) {
   return window.FlameAdaptationEngine.evaluate({ date, wellness:w, daily:appState.readiness.daily, acuteSrpe:acute, chronicWeeklySrpe:chronicWeekly, hrSessions });
 }
 // Recalcula les càrregues després de qualsevol canvi en l'ajust per recuperació.
+function removeAdjustment(date = selectedDate) {
+  if (!confirm('Vols eliminar l\'ajust per descans i fer la sessió original, sense adaptar?')) return;
+  delete appState.adaptation.dailyFactor[date];
+  delete appState.adaptation.pending[date];
+  appState.adaptation.history[date] = { ...appState.adaptation.history[date], status: 'removed' };
+  saveState(); renderAll(); showToast('Sessió original restaurada');
+}
 function refreshAfterAdaptation() { invalidateCaches(); renderToday(); }
 function runAdaptation(date) {
   if (!appState.adaptation.enabled) return null;
@@ -57,6 +64,7 @@ function runAdaptation(date) {
   if (decision.level === 'maintain') { delete appState.adaptation.dailyFactor[date]; appState.adaptation.history[date]=decision; delete appState.adaptation.pending[date]; saveState(); return decision; }
   // Una decisió ja aprovada o rebutjada no es torna a preguntar si la recomanació no canvia.
   const previous = appState.adaptation.history[date];
+  if (previous?.status === 'removed') return previous;
   if (previous && ['approved','rejected'].includes(previous.status) && previous.factor === decision.factor) return previous;
   const settings = appState.adaptation.settings || {};
   const autoMinor = settings.autoMinorChanges === true || appState.adaptation.autoMinorChanges === true;
