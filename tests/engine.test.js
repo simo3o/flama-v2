@@ -11,9 +11,29 @@ function load() {
   });
   ctx.window = ctx;
   const files = ['engine/adaptation', 'config', 'core/dates', 'core/volume-helpers', 'core/state',
-    'engine/shifts', 'engine/program', 'engine/schemes'];
+    'engine/shifts', 'engine/program', 'engine/schemes', 'engine/metcons', 'engine/workout'];
   for (const f of files) vm.runInContext(fs.readFileSync(`${__dirname}/../www/js/${f}.js`, 'utf8'), ctx);
   return code => vm.runInContext(code, ctx);
+}
+
+function buildFuncionalBlocks(run, ymd, cycleNum, slotInSix, accessoryPool) {
+  run('invalidateCaches()');
+  const cycleProfile = run(`CYCLE_PROFILES[${cycleNum}]`);
+  cycleProfile.accessoryPool = accessoryPool;
+  const ctx = {
+    cycleNum,
+    weekInCycle: 1,
+    weekIndex: 0,
+    macroPass: 1,
+    intensityPct: 72,
+    slotInSix,
+    cycleProfile,
+    weekScheme: run('WEEK_SCHEME[0]'),
+    volumeFactor: 1,
+    isTestWeek: false
+  };
+  const shift = { type: 'train', blockInPair: 0, guardBlockIndex: 0 };
+  return run(`buildWorkoutBlocks('${ymd}', 'funcional', ${JSON.stringify(shift)}, ${JSON.stringify(ctx)})`);
 }
 
 test('un usuari nou no té cap penalització', () => {
@@ -52,4 +72,25 @@ test('poc de son, sense res més, no redueix', () => {
 test('les dades antigues del track es migren', () => {
   const run = load();
   assert.strictEqual(run(`sanitizeState({ dayTracks: { '2027-01-01': 'cross' + 'fit' } }).dayTracks['2027-01-01']`), 'funcional');
+});
+
+test('Funcional genera una sola línia DB Bench Press amb unitats', () => {
+  const run = load();
+  const blocks = buildFuncionalBlocks(run, '2027-04-01', 1, 2, ['DB Bench Press']);
+  const block = blocks.find(b => b.tag === 'Strength Set · Cadena Posterior');
+  const lines = block.desc.split('\n');
+  assert.strictEqual(lines.filter(line => line.includes('DB Bench Press')).length, 1);
+  assert.match(block.desc, /DB Bench Press: 3x10-12 reps \([^)]*kg\)/);
+  assert.ok(lines.every(line => !/: \d+$/.test(line)), block.desc);
+});
+
+test('Funcional no duplica Barbell Row ni accessoris combinats', () => {
+  const run = load();
+  const blocks = buildFuncionalBlocks(run, '2027-04-02', 3, 1, ['Pallof Press']);
+  const main = blocks.find(b => b.tag.includes('Força Tracció'));
+  const accessories = blocks.find(b => b.tag === 'Accessoris de Tracció');
+  assert.strictEqual(main.title, 'Barbell Row');
+  assert.strictEqual((main.desc.match(/Barbell Row/g) || []).length, 1);
+  assert.strictEqual((accessories.desc.match(/Pallof Press/g) || []).length, 1);
+  assert.match(accessories.desc, /Pallof Press: 3x10-12 reps/);
 });

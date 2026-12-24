@@ -10,6 +10,20 @@ function cacheBlocks(key, blocks) {
   blocks.sort((a, b) => (b.blockClass === 'block-prehab') - (a.blockClass === 'block-prehab'));
   _blocksCache.set(key, blocks);
 }
+function accessoryKey(name) {
+  return String(name).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/\b(pesat|lleuger|explosiu|stationary)\b/g, ' ')
+    .replace(/[^a-z0-9]+/g, ' ').trim();
+}
+function formatAccessoryLines(items) {
+  const seen = new Set();
+  return items.filter(item => {
+    const key = accessoryKey(item.name);
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  }).map(item => `• ${item.name}: ${item.prescription}${item.load ? ` (${item.load})` : ''}`).join('\n');
+}
 function buildWorkoutBlocks(ymd, track, shift, ctx) {
   const cacheKey = `${ymd}|${track}`;
   if (_blocksCache.has(cacheKey)) return _blocksCache.get(cacheKey);
@@ -86,10 +100,24 @@ function buildWorkoutBlocks(ymd, track, shift, ctx) {
   if (slotInSix === 1) {
     const pullReps = ws.phase === 'deload' ? '4x4' : ws.phase === 'test' ? 'Build to 1RM (15 min)' : strScheme.reps;
     const accChoice = pickFrom(cyc.accessoryPool, baseSeed);
-    const pullVolume = strengthVolume(pullReps, wpuKg) + strengthVolume(pullReps, rowKg);
+    const pullIsRow = accessoryKey(cyc.primaryPull) === accessoryKey('Barbell Row');
+    const pullRefKg = pullIsRow ? rowKg : wpuKg;
+    const pullVolume = strengthVolume(pullReps, pullRefKg) + (pullIsRow ? 0 : strengthVolume(pullReps, rowKg));
+    const pullTitle = pullIsRow ? 'Barbell Row' : `${cyc.primaryPull} + Barbell Row`;
+    const pullLoad = pullIsRow ? `Row ~${rowKg} kg` : `WPU ~${wpuKg} kg · Row ~${rowKg} kg`;
+    const pullLines = [`• ${cyc.primaryPull}: ${pullReps} (~${pullRefKg} kg).`];
+    if (!pullIsRow) pullLines.push(`• Barbell Row: ${pullReps} (~${rowKg} kg).`);
+    pullLines.push(`• Descans: ${strScheme.rest}.`, `• Nota: ${strScheme.note}.`);
+    const accessoryDesc = formatAccessoryLines([
+      { name: accChoice, prescription: '3x10-12 reps' },
+      { name: 'Face Pulls', prescription: '12 reps' },
+      { name: 'Renegade Rows', prescription: '10 reps/costat', load: `2x${dbSingleKg} kg` },
+      { name: 'Pallof Press', prescription: '30 s/costat' },
+      { name: 'Weighted Sit-Ups', prescription: '12 reps' }
+    ]);
     const pullBlocks = [
-      { tag: `Bloc A · Força Tracció (${strScheme.pct}%)`, load: `WPU ~${wpuKg} kg · Row ~${rowKg} kg`, title: `${cyc.primaryPull} + Barbell Row`, desc: `• ${cyc.primaryPull}: ${pullReps} (~${wpuKg} kg).\n• Barbell Row: ${pullReps} (~${rowKg} kg).\n• Descans: ${strScheme.rest}.\n• Nota: ${strScheme.note}.`, volumeKg: pullVolume },
-      { tag: 'Accessoris de Tracció', load: '3 Rondes NFT', title: `Accessori: ${accChoice}`, desc: `• ${accChoice}: 3x10-12\n• Face Pulls: 12\n• Renegade Rows: 10 (2x${dbSingleKg} kg)\n• Pallof Press: 30s/costat\n• Weighted Sit-Ups: 12`, volumeKg: 3 * 10 * dbSingleKg }
+      { tag: `Bloc A · Força Tracció (${strScheme.pct}%)`, load: pullLoad, title: pullTitle, desc: pullLines.join('\n'), volumeKg: pullVolume },
+      { tag: 'Accessoris de Tracció', load: '3 Rondes NFT', title: `Accessori: ${accChoice}`, desc: accessoryDesc, volumeKg: 3 * 10 * dbSingleKg }
     ];
     const metconType = pickMetconType(ctx, baseSeed);
     const tpl = getMetconForType(metconType, baseSeed, ctx, { lightBarKg, medBarKg, dlMetconKg, dbSingleKg, dbPairKg, pcKg, runTarget: getRunTargetText(ctx, 'Carrera') });
@@ -109,9 +137,16 @@ function buildWorkoutBlocks(ymd, track, shift, ctx) {
     const pressRef = pressName === 'Push Press' ? round25(spKg*1.15) : pressName === 'Push Jerk' ? round25(spKg*1.20) : spKg;
     const accChoice = pickFrom(cyc.accessoryPool, baseSeed + 1);
     const mainVol = strengthVolume(strScheme.reps, squatRef) + strengthVolume(strScheme.reps, pressRef);
+    const accessoryLoad = /DB Bench Press/i.test(accChoice) ? `${dbSingleKg} kg` : /\bRDL\b/i.test(accChoice) ? `~${round25(dlKg*0.55)} kg` : undefined;
+    const accessoryDesc = formatAccessoryLines([
+      { name: accChoice, prescription: '3x10-12 reps', load: accessoryLoad },
+      { name: 'RDL', prescription: '8 reps', load: `~${round25(dlKg*0.55)} kg` },
+      { name: 'DB Bench Press', prescription: '10 reps', load: `${dbSingleKg} kg` },
+      { name: 'Alternating Lunges', prescription: '16 reps' }
+    ]);
     const blocks = [
       { tag: `Bloc A · Força Estructural (${strScheme.pct}%)`, load: `${strScheme.reps}`, title: `${squatName} (~${squatRef} kg) + ${pressName} (~${pressRef} kg)`, desc: `• ${squatName}: ${strScheme.reps} (~${squatRef} kg).\n• ${pressName}: ${strScheme.reps} (~${pressRef} kg).\n• Descans: ${strScheme.rest}.\n• Nota: ${strScheme.note}.`, volumeKg: mainVol },
-      { tag: 'Strength Set · Cadena Posterior', load: '3-4 Rondes NFT', title: `Accessori: ${accChoice}`, desc: `• ${accChoice}: 3x10-12\n• RDL: 8 reps (~${round25(dlKg*0.55)} kg)\n• DB Bench Press: 10 (${dbSingleKg} kg)\n• Alternating Lunges: 16`, volumeKg: 3 * 8 * round25(dlKg*0.55) + 3 * 10 * dbSingleKg }
+      { tag: 'Strength Set · Cadena Posterior', load: '3-4 Rondes NFT', title: `Accessori: ${accChoice}`, desc: accessoryDesc, volumeKg: 3 * 8 * round25(dlKg*0.55) + 3 * 10 * dbSingleKg }
     ];
     if (track === 'hybrid') blocks.push({ tag: 'Transferència Híbrida · Z2', load: '20-25 min · Z2', title: 'Carrera o BikeErg Suau', desc: `• 20-25 min continus en Z2 (${getRunTargetText(ctx, 'ritme controlat')}).`, volumeKg: 0 });
     blocks.push(getPrehabBlock(ctx, baseSeed + 2));
