@@ -312,6 +312,12 @@
         <div class="small-note">Redueix amb benestar baix, o quan la VFC i la FC en repòs ixen alhora del normal. Amb totes les dades de Health Connect del dia, l’ajust s’aplica sol.</div></div>
       <div class="card native-only"><div class="card-title">🔄 Health Connect</div>
         <button type="button" class="btn btn-tonal btn-block" onclick="importHealth()">Sincronitzar ara</button></div>
+      <div class="card" id="cloudCard">
+        <div class="card-title">☁️ Connexió al núvol</div>
+        <div id="cloudLogin">
+          <button type="button" class="btn btn-primary btn-block" onclick="cloudSignIn()">Entrar amb Google</button>
+        </div>
+      </div>
       <div class="card">
         <div class="card-title" style="margin-bottom:6px;">💾 Còpia de Seguretat JSON</div>
         <p class="small-note" style="margin-bottom:10px;">Exporta o restaura tota la base de dades local.</p>
