@@ -1,0 +1,48 @@
+/* =========================================================
+   PROGRAM CONTEXT
+   ========================================================= */
+function getProgramContext(ymd) {
+  if (_ctxCache.has(ymd)) return _ctxCache.get(ymd);
+  const shift = getShiftInfo(ymd);
+  const weekIndex = Math.floor(shift.guardBlockIndex / 2);
+  let slotInBlock = null;
+  if (shift.type === 'post') slotInBlock = 0;
+  else if (shift.type === 'train' && shift.dayIndex === 2) slotInBlock = 1;
+  else if (shift.type === 'train' && shift.dayIndex === 3) slotInBlock = 2;
+  let slotInSix = slotInBlock !== null ? (shift.blockInPair * 3) + slotInBlock : null;
+  if (shift.type === 'train') {
+    const pending = Object.entries(appState.adjustments)
+      .filter(([d,a]) => a.strategy === 'cascade' && !a.resolved && a.pendingSlot !== null && d <= ymd)
+      .sort(([d1],[d2]) => d1.localeCompare(d2))[0];
+    if (pending) slotInSix = pending[1].pendingSlot;
+  }
+  const macroPass = Math.floor(weekIndex / 60) + 1;
+  const weekInMacro = weekIndex % 60;
+  const cycleNum = Math.floor(weekInMacro / 12) + 1;
+  const weekInCycle = (weekInMacro % 12) + 1;
+  const cycleProfile = CYCLE_PROFILES[cycleNum] || CYCLE_PROFILES[1];
+  const ws = WEEK_SCHEME[weekInCycle - 1] || WEEK_SCHEME[0];
+  const readiness = getReadinessFactor(ymd);
+  const rpeFactor = getRpeFactor(ymd);
+  const ageFactor = getAgeFactor();
+  const softReturn = isSoftReturnDay(ymd);
+  const totalSessions = Object.values(appState.logs).filter(l => l && l.completed).length;
+  const macroBonus = Math.min(MACRO_BONUS_CAP, Math.floor(totalSessions / 300) * 2);
+  let intensityPct = ws.pct + macroBonus;
+  if (softReturn) intensityPct = Math.round(intensityPct * 0.9);
+  const recoveryFactor = Number(appState.adaptation?.dailyFactor?.[ymd]) || 1;
+  intensityPct = Math.round(intensityPct * readiness * rpeFactor * recoveryFactor);
+  const volumeFactor = ws.vol * ageFactor;
+  const isTestWeek = [6, 12, 24, 36, 48, 60].includes(weekInMacro + 1);
+  const phaseLabel = ws.phase === 'deload' ? `Setmana ${weekInCycle}/12 (Descàrrega)` : ws.phase === 'test' ? `Setmana ${weekInCycle}/12 (Test)` : `Setmana ${weekInCycle}/12`;
+  const result = { cycleNum, weekInCycle, weekIndex, weekInMacro, macroPass, slotInSix, slotInBlock, guardBlockIndex: shift.guardBlockIndex, blockInPair: shift.blockInPair, cycleProfile, cycleName: cycleProfile.name, weekScheme: ws, phaseType: ws.phase, phaseLabel, intensityPct: Math.min(95, Math.max(50, intensityPct)), readiness, rpeFactor, ageFactor, volumeFactor, softReturn, isTestWeek, macroBonus, totalSessions };
+  _ctxCache.set(ymd, result);
+  return result;
+}
+function consumePendingCascade(ymd) {
+  const shift = getShiftInfo(ymd);
+  if (shift.type !== 'train') return;
+  const pending = Object.entries(appState.adjustments).filter(([d,a]) => a.strategy === 'cascade' && !a.resolved && a.pendingSlot !== null && d <= ymd).sort(([d1],[d2]) => d1.localeCompare(d2))[0];
+  if (pending) { pending[1].resolved = true; saveState(); }
+}
+
