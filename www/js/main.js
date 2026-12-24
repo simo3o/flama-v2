@@ -155,7 +155,7 @@ if (document.readyState === 'loading') {
 /* =========================================================
    SERVICE WORKER (offline)
    ========================================================= */
-if ('serviceWorker' in navigator) {
+if ('serviceWorker' in navigator && !isNativeApp()) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('./sw.js', { scope: './' }).catch((err) => {
       console.warn('[Flama] Service Worker no registrat:', err);

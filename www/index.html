@@ -42,6 +42,7 @@
   <script src="./js/ui/settings.js" defer></script>
   <script src="./js/ui/session.js" defer></script>
   <script src="./js/ui/navigation.js" defer></script>
+  <script src="./js/native/health.js" defer></script>
   <script src="./js/main.js" defer></script>
 
   <style>
@@ -154,7 +155,7 @@
               <input class="form-control" type="number" id="sessionHrMax" min="30" max="260" step="1" inputmode="numeric" placeholder="—" onchange="saveSessionMetrics()" />
             </div>
           </div>
-          <div class="small-note">De moment es poden introduir manualment. La integració amb Health Connect arribarà en una fase posterior.</div>
+          <button type="button" class="btn btn-tonal btn-sm native-only" onclick="importHeartRate()">❤️ Llegir FC de Health Connect</button>
         </div>
 
         <div class="action-row" id="workoutActionButtons">
@@ -277,6 +278,7 @@
           <label class="form-label" for="wellEnergy">Energia</label>
           <input type="hidden" id="wellEnergy"><div class="wellness-scale" data-field="energy"><button type="button" class="wellness-choice" onclick="setWellnessValue('energy',1,this)">1<span>Molt baixa</span></button><button type="button" class="wellness-choice" onclick="setWellnessValue('energy',2,this)">2<span>Baixa</span></button><button type="button" class="wellness-choice" onclick="setWellnessValue('energy',3,this)">3<span>Normal</span></button><button type="button" class="wellness-choice" onclick="setWellnessValue('energy',4,this)">4<span>Alta</span></button><button type="button" class="wellness-choice" onclick="setWellnessValue('energy',5,this)">5<span>Molt alta</span></button></div>
         </div>
+        <button type="button" class="btn btn-tonal btn-block native-only" onclick="importSleep()">😴 Llegir son de Health Connect</button>
         <button type="button" class="btn btn-primary btn-block" onclick="saveWellness()">💾 Desar benestar</button>
         <div class="small-note" style="margin-top:8px;">Pots deixar camps sense omplir. Les dades s'associen a la data seleccionada.</div>
       </div>

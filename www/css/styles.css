@@ -417,3 +417,5 @@ textarea.form-control { height: auto; min-height: 60px; line-height: 1.45; }
   border-radius: 999px;
   background: var(--md-sys-color-surface-container-highest);
 }
+.native-only { display: none !important; }
+.native-app .native-only { display: block !important; margin-bottom: 8px; }
