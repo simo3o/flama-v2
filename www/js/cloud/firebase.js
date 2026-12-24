@@ -1,4 +1,4 @@
-/* Còpia al núvol amb Firebase (correu + contrasenya). La configuració web és pública:
+/* Còpia al núvol amb Firebase (entrada amb Google). La configuració web és pública:
    la protecció real són les regles de firestore.rules. */
 const FIREBASE_CONFIG = {
   apiKey: 'REMOVED_FIREBASE_API_KEY',
@@ -46,18 +46,26 @@ function renderCloud() {
     : `${user.email} · tria «Pujar» o «Baixar» per a començar`;
 }
 
-async function cloudSignIn(create) {
-  const email = document.getElementById('cloudEmail').value.trim();
-  const password = document.getElementById('cloudPassword').value;
+// A l'APK l'entrada és nativa (Google no permet el popup dins d'un WebView); en la web, popup.
+async function cloudSignIn() {
   try {
     await initCloud();
-    await firebase.auth()[create ? 'createUserWithEmailAndPassword' : 'signInWithEmailAndPassword'](email, password);
-    document.getElementById('cloudPassword').value = '';
+    if (isNativeApp()) {
+      const result = await nativePlugin('FirebaseAuthentication').signInWithGoogle();
+      const credential = firebase.auth.GoogleAuthProvider.credential(result.credential?.idToken);
+      await firebase.auth().signInWithCredential(credential);
+    } else {
+      await firebase.auth().signInWithPopup(new firebase.auth.GoogleAuthProvider());
+    }
     renderCloud();
-  } catch (e) { showToast(`No s'ha pogut entrar (${e.code || e.message})`); }
+  } catch (e) { showToast(`No s'ha pogut entrar amb Google (${e.code || e.message})`); }
 }
 
-async function cloudSignOut() { await firebase.auth().signOut(); renderCloud(); }
+async function cloudSignOut() {
+  if (isNativeApp()) await nativePlugin('FirebaseAuthentication').signOut().catch(() => {});
+  await firebase.auth().signOut();
+  renderCloud();
+}
 
 // No trepitja mai una còpia que este dispositiu no coneix sense confirmar-ho.
 async function cloudPush(silent) {

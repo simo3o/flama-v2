@@ -157,7 +157,7 @@
               <input class="form-control" type="number" id="sessionHrMax" min="30" max="260" step="1" inputmode="numeric" placeholder="—" onchange="saveSessionMetrics()" />
             </div>
           </div>
-          <button type="button" class="btn btn-tonal btn-sm native-only" onclick="importHeartRate()">❤️ Llegir FC de Health Connect</button>
+          <button type="button" class="btn btn-tonal btn-sm native-only" onclick="importHeartRate()">❤️ Llegir durada i FC de Health Connect</button>
         </div>
 
         <div class="action-row" id="workoutActionButtons">
@@ -318,12 +318,7 @@
         <h3>☁️ Còpia al núvol</h3>
         <div class="small-note" id="cloudStatus">Sense sessió</div>
         <div id="cloudLogin">
-          <label class="form-label" for="cloudEmail">Correu</label>
-          <input class="form-control" id="cloudEmail" type="email" autocomplete="email">
-          <label class="form-label" for="cloudPassword">Contrasenya (mínim 6 caràcters)</label>
-          <input class="form-control" id="cloudPassword" type="password" autocomplete="current-password">
-          <button type="button" class="btn btn-primary btn-block" onclick="cloudSignIn(false)">Entrar</button>
-          <button type="button" class="btn btn-tonal btn-block" onclick="cloudSignIn(true)">Crear compte</button>
+          <button type="button" class="btn btn-primary btn-block" onclick="cloudSignIn()">Entrar amb Google</button>
         </div>
         <div id="cloudActions" class="hidden">
           <button type="button" class="btn btn-primary btn-block" onclick="cloudPush()">⬆️ Pujar este dispositiu</button>
