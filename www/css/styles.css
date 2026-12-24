@@ -53,24 +53,24 @@ body {
   position: sticky; top: 0; z-index: 50;
   background: var(--md-sys-color-surface-container-low);
   border-bottom: 1px solid var(--md-sys-color-outline-variant);
-  padding: 10px 14px;
-  display: flex; flex-direction: column; gap: 8px;
+  padding: 8px 14px;
+  display: flex; flex-direction: column; gap: 6px;
 }
-.app-bar-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
-.brand-title { display: flex; align-items: center; gap: 8px; font-size: 1.15rem; font-weight: 700; }
+.app-bar-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: nowrap; }
+.app-bar-track-row { justify-content: flex-start; }
+.brand-title { display: flex; align-items: center; gap: 7px; font-size: 1.05rem; font-weight: 700; }
 .brand-badge {
-  background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary);
-  width: 28px; height: 28px; border-radius: 8px;
-  display: inline-flex; align-items: center; justify-content: center;
-  font-weight: 800; font-size: 0.9rem;
+  width: 30px; height: 30px; border-radius: 8px;
+  display: block; flex: 0 0 auto; object-fit: cover;
 }
-.top-chips { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.top-chips { display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; }
 .chip-btn {
   border: 1px solid var(--md-sys-color-outline-variant);
   background: var(--md-sys-color-surface);
   color: var(--md-sys-color-on-surface);
   border-radius: var(--radius-full);
-  padding: 5px 11px; font-size: 0.78rem; font-weight: 600;
+  padding: 4px 9px; font-size: 0.74rem; font-weight: 600;
+  min-height: 32px;
   cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
 }
 .chip-btn.active {
@@ -88,8 +88,8 @@ body {
 .seg-btn {
   border: none; background: transparent;
   color: var(--md-sys-color-on-surface-variant);
-  padding: 5px 12px; border-radius: var(--radius-full);
-  font-size: 0.78rem; font-weight: 600; cursor: pointer;
+  padding: 4px 10px; border-radius: var(--radius-full);
+  font-size: 0.76rem; font-weight: 600; cursor: pointer;
 }
 .seg-btn.active {
   background: var(--md-sys-color-primary);
@@ -182,6 +182,15 @@ body {
 .btn-sm { padding: 6px 12px; font-size: 0.78rem; height: auto; }
 .btn-block { width: 100%; }
 .action-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+.settings-view .card { padding: 10px 12px; margin-bottom: 8px; }
+.settings-view .card-title { font-size: 0.94rem; }
+.settings-view .btn { height: 36px; min-height: 36px; min-width: 44px; padding: 6px 12px; font-size: 0.8rem; gap: 4px; }
+.settings-view .btn-sm { height: 36px; min-height: 36px; min-width: 44px; padding: 6px 10px; font-size: 0.76rem; }
+.settings-view .form-control { height: 36px; min-height: 36px; padding: 6px 10px; font-size: 0.82rem; }
+.settings-view textarea.form-control { height: auto; min-height: 56px; }
+.settings-view .form-group { margin-bottom: 8px; }
+.settings-view .action-row { gap: 6px; margin-top: 8px; }
+.settings-view .small-note { font-size: 0.72rem; }
 
 /* ===== WORKOUT BLOCKS ===== */
 .w-block {
@@ -421,7 +430,32 @@ textarea.form-control { height: auto; min-height: 60px; line-height: 1.45; }
 .native-app .native-only { display: block !important; margin-bottom: 8px; }
 .hidden { display: none !important; }
 
-[data-theme="dark"] { color-scheme: dark; --md-sys-color-primary: #FFB59F; --md-sys-color-on-primary: #5F1500; --md-sys-color-primary-container: #862200; --md-sys-color-on-primary-container: #FFDBCF; --md-sys-color-secondary-container: #3C4758; --md-sys-color-on-secondary-container: #D7E3F7; --md-sys-color-surface: #1A1210; --md-sys-color-surface-container-low: #231A17; --md-sys-color-surface-container: #271E1B; --md-sys-color-surface-container-high: #322825; --md-sys-color-surface-container-highest: #3D322F; --md-sys-color-on-surface: #F1DFDA; --md-sys-color-on-surface-variant: #D8C2BC; --md-sys-color-outline: #A08C87; --md-sys-color-outline-variant: #53433F; --md-sys-color-success-container: #0F5223; --md-sys-color-on-success-container: #B1F1B7; --md-sys-color-warning-container: #5C4200; --md-sys-color-on-warning-container: #FFDEA6; --md-sys-color-error-container: #93000A; --md-sys-color-on-error-container: #FFDAD6; --md-sys-color-tertiary-container: #004F58; --md-sys-color-on-tertiary-container: #97F0FF; }
+[data-theme="dark"] {
+  color-scheme: dark;
+  --md-sys-color-primary: #FFB59F;
+  --md-sys-color-on-primary: #5F1500;
+  --md-sys-color-primary-container: #862200;
+  --md-sys-color-on-primary-container: #FFDBCF;
+  --md-sys-color-secondary-container: #3C4758;
+  --md-sys-color-on-secondary-container: #D7E3F7;
+  --md-sys-color-surface: #000000;
+  --md-sys-color-surface-container-low: #080808;
+  --md-sys-color-surface-container: #0D0D0D;
+  --md-sys-color-surface-container-high: #141414;
+  --md-sys-color-surface-container-highest: #1C1C1C;
+  --md-sys-color-on-surface: #F1DFDA;
+  --md-sys-color-on-surface-variant: #D8C2BC;
+  --md-sys-color-outline: #A08C87;
+  --md-sys-color-outline-variant: #53433F;
+  --md-sys-color-success-container: #0F5223;
+  --md-sys-color-on-success-container: #B1F1B7;
+  --md-sys-color-warning-container: #5C4200;
+  --md-sys-color-on-warning-container: #FFDEA6;
+  --md-sys-color-error-container: #93000A;
+  --md-sys-color-on-error-container: #FFDAD6;
+  --md-sys-color-tertiary-container: #004F58;
+  --md-sys-color-on-tertiary-container: #97F0FF;
+}
 [data-theme="dark"] .cal-cell.is-guard,
 [data-theme="dark"] .cal-cell.is-post,
 [data-theme="dark"] .cal-cell.is-paused,

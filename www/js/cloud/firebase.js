@@ -36,6 +36,7 @@ const cloudDoc = uid => firebase.firestore().collection('users').doc(uid);
 
 function renderCloud() {
   const user = window.firebase?.auth().currentUser;
+  document.getElementById('cloudCard')?.classList.toggle('hidden', !!user);
   document.getElementById('cloudLogin')?.classList.toggle('hidden', !!user);
   document.getElementById('cloudActions')?.classList.toggle('hidden', !user);
   const status = document.getElementById('cloudStatus');
