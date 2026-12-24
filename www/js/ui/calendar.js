@@ -44,6 +44,6 @@ function renderCalendar() {
   }
   gridEl.innerHTML = html;
 }
-function selectCalDay(ymd) { selectedDate = ymd; switchTab('today'); }
+function selectCalDay(ymd) { selectedDate = ymd; renderToday(); switchTab('today'); }
 function changeCalMonth(delta) { calViewMonth += delta; if (calViewMonth < 0) { calViewMonth = 11; calViewYear--; } if (calViewMonth > 11) { calViewMonth = 0; calViewYear++; } renderCalendar(); }
 

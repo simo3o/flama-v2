@@ -419,3 +419,4 @@ textarea.form-control { height: auto; min-height: 60px; line-height: 1.45; }
 }
 .native-only { display: none !important; }
 .native-app .native-only { display: block !important; margin-bottom: 8px; }
+.hidden { display: none !important; }

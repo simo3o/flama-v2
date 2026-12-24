@@ -34,20 +34,23 @@
     const acute = Number(input.acuteSrpe) || 0;
     const chronic = Number(input.chronicWeeklySrpe) || 0;
     const ratio = chronic > 0 ? acute / chronic : null;
+    const hrv = signal(input.daily, input.date, 'hrv'), rhr = signal(input.daily, input.date, 'rhr');
+    // Les hores de son soles no redueixen: cal una altra sensació, o VFC / FC en repòs fora del normal.
+    const onlySleep = components.length === 1 && Number.isFinite(Number(w.sleepHours));
+    const score = onlySleep && !hrv?.bad && !rhr?.bad ? null : readiness;
     let level = 'maintain', factor = 1, title = 'Mantenir planificació';
     const reasons = [];
-    if (readiness !== null && readiness < 40) {
+    if (score !== null && score < 40) {
       level = 'major'; factor = 0.85; title = 'Reduir càrrega i prioritzar recuperació';
       reasons.push(`Readiness baix (${readiness}/100)`);
     } else if (ratio !== null && ratio > 1.5) {
       level = 'major'; factor = 0.90; title = 'Reduir càrrega per acumulació elevada';
       reasons.push(`Càrrega aguda/crònica elevada (${ratio.toFixed(2)})`);
-    } else if ((readiness !== null && readiness < 60) || (ratio !== null && ratio > 1.3)) {
+    } else if ((score !== null && score < 60) || (ratio !== null && ratio > 1.3)) {
       level = 'minor'; factor = 0.95; title = 'Reducció lleu de la intensitat';
-      if (readiness !== null && readiness < 60) reasons.push(`Readiness moderat-baix (${readiness}/100)`);
+      if (score !== null && score < 60) reasons.push(`Readiness moderat-baix (${readiness}/100)`);
       if (ratio !== null && ratio > 1.3) reasons.push(`Ratio de càrrega ${ratio.toFixed(2)}`);
-    } else if (readiness !== null) reasons.push(`Readiness ${readiness}/100`);
-    const hrv = signal(input.daily, input.date, 'hrv'), rhr = signal(input.daily, input.date, 'rhr');
+    } else if (score !== null) reasons.push(`Readiness ${readiness}/100`);
     if (hrv?.bad) reasons.push(`VFC baixa (${Math.round(hrv.today)} ms, habitual ${Math.round(hrv.base)})`);
     if (rhr?.bad) reasons.push(`FC en repòs alta (${Math.round(rhr.today)} bpm, habitual ${Math.round(rhr.base)})`);
     // Només ajusta quan coincideixen les dos senyals.

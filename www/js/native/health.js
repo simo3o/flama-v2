@@ -80,38 +80,60 @@ function dailyAverages(samples) {
   return Object.fromEntries(Object.entries(best).map(([d, v]) => [d, Math.round(v.reduce((a, b) => a + b, 0) / v.length * 10) / 10]));
 }
 
-async function importRecovery() {
+// silent: lectura automàtica, només si ja hi ha permisos i sense avisos.
+async function importHealth(silent) {
   const date = selectedDate;
+  const types = ['sleep', 'restingHeartRate', 'heartRateVariability'];
   try {
-    const Health = await authorizeHealth(['restingHeartRate', 'heartRateVariability']);
+    if (silent) {
+      const status = await nativePlugin('Health')?.checkAuthorization({ read: types, write: [] });
+      if (!status || types.some(t => !status.readAuthorized.includes(t))) return;
+    }
+    const Health = await authorizeHealth(types);
     const range = { startDate: new Date(`${addDaysYMD(date, -29)}T00:00:00`).toISOString(), endDate: dayRange(date).endDate, limit: 20000 };
-    let found = 0;
+    const daily = appState.readiness.daily;
     for (const [key, dataType] of [['rhr', 'restingHeartRate'], ['hrv', 'heartRateVariability']]) {
       const { samples } = await Health.readSamples({ dataType, ...range });
-      for (const [day, value] of Object.entries(dailyAverages(samples))) {
-        (appState.readiness.daily[day] ||= {})[key] = value;
-        found++;
-      }
+      for (const [day, value] of Object.entries(dailyAverages(samples))) (daily[day] ||= {})[key] = value;
     }
-    if (!found) return showToast('Health Connect no té VFC ni FC en repòs');
+    const { samples } = await Health.readSamples({ dataType: 'sleep', ...range,
+      startDate: new Date(`${addDaysYMD(date, -1)}T00:00:00`).toISOString() });
+    const hours = sleepHoursFor(samples, date);
+    if (hours !== null) {
+      (daily[date] ||= {}).sleep = hours;
+      appState.wellness[date] = { ...(appState.wellness[date] || {}), sleepHours: hours, updatedAt: Date.now() };
+    }
     appState.readiness.lastSync = new Date().toISOString();
     saveState();
-    if (appState.adaptation.enabled) runAdaptation(date);
-    saveState(); renderToday(); renderRecoverySignals(selectedDate);
-    showToast('VFC i FC en repòs actualitzades');
-  } catch (e) { showToast(e.message); }
+    if (daily[date] && appState.adaptation.enabled) { runAdaptation(date); saveState(); }
+    renderToday(); renderVolume(); loadWellnessForm(selectedDate);
+    if (!silent) showToast(daily[date] ? 'Dades de Health Connect actualitzades' : 'Health Connect no té dades d\'este dia');
+  } catch (e) { if (!silent) showToast(e.message); }
 }
+
+// Amb dades del dia s'amaguen els selectors manuals (es poden recuperar amb un botó).
+let manualWellnessDate = null;
+function showManualWellness() { manualWellnessDate = selectedDate; renderRecoverySignals(selectedDate); }
 
 function renderRecoverySignals(date) {
   const el = document.getElementById('recoverySignals');
   if (!el) return;
-  el.textContent = [['hrv', 'VFC', 'ms'], ['rhr', 'FC en repòs', 'bpm']].map(([key, name, unit]) => {
+  const data = appState.readiness.daily[date] || {};
+  const hasData = isNativeApp() && (data.sleep > 0 || data.hrv > 0 || data.rhr > 0);
+  const hide = hasData && manualWellnessDate !== date;
+  document.getElementById('manualWellness')?.classList.toggle('hidden', hide);
+  document.getElementById('btnShowManual')?.classList.toggle('hidden', !hide);
+  const lines = [['hrv', 'VFC', 'ms'], ['rhr', 'FC en repòs', 'bpm']].map(([key, name, unit]) => {
     const s = window.FlameAdaptationEngine.signal(appState.readiness.daily, date, key);
     if (!s) return `${name}: sense dada este dia`;
     if (!s.ready) return `${name}: ${Math.round(s.today)} ${unit} · línia base ${s.days}/14 dies`;
     return `${name}: ${Math.round(s.today)} ${unit} (habitual ${Math.round(s.base)}) ${s.bad ? '⚠️' : '✓'}`;
-  }).join(' · ');
+  });
+  if (data.sleep > 0) lines.unshift(`Son: ${data.sleep} h`);
+  el.textContent = lines.join(' · ');
 }
+
+if (isNativeApp()) window.addEventListener('load', () => importHealth(true));
 
 async function shareBackup() {
   try {

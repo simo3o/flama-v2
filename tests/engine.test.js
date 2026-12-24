@@ -42,3 +42,9 @@ test('VFC i FC en repòs només ajusten juntes i amb línia base', () => {
   assert.strictEqual(ev('{ hrv: 40, rhr: 60 }'), 0.95);
   assert.strictEqual(run(`FlameAdaptationEngine.evaluate({ date: '2027-02-01', daily: { '2027-02-01': { hrv: 40, rhr: 60 } } }).factor`), 1);
 });
+
+test('poc de son, sense res més, no redueix', () => {
+  const run = load();
+  assert.strictEqual(run(`FlameAdaptationEngine.evaluate({ date: '2027-02-01', wellness: { sleepHours: 4.5 } }).factor`), 1);
+  assert.strictEqual(run(`FlameAdaptationEngine.evaluate({ date: '2027-02-01', wellness: { sleepHours: 4.5, energy: 1 } }).factor`), 0.85);
+});
