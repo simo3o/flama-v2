@@ -1,4 +1,4 @@
-const CACHE = 'flama-v13';
+const CACHE = 'flama-v14';
 const ASSETS = [
   './',
   './index.html',
