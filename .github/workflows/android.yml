@@ -19,10 +19,7 @@ jobs:
         env:
           FIREBASE_WEB_CONFIG: ${{ secrets.FIREBASE_WEB_CONFIG }}
           GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
-        run: |
-          test -n "$FIREBASE_WEB_CONFIG" || { echo "Falta el secret FIREBASE_WEB_CONFIG"; exit 1; }
-          test -n "$GOOGLE_SERVICES_JSON" || { echo "Falta el secret GOOGLE_SERVICES_JSON"; exit 1; }
-          node -e 'const fs = require("fs"); const web = JSON.parse(process.env.FIREBASE_WEB_CONFIG); fs.writeFileSync("www/js/cloud/firebase-config.js", "window.FIREBASE_CONFIG = " + JSON.stringify(web) + ";\n"); const android = JSON.parse(process.env.GOOGLE_SERVICES_JSON); fs.writeFileSync("google-services.json", JSON.stringify(android, null, 2) + "\n");'
+        run: node scripts/generate-firebase-config.js all
       - run: npx cap add android && npx cap sync android
       - name: Genera les icones de l'app des de resources/
         run: npx -y @capacitor/assets generate --android --iconBackgroundColor '#FCF8F8' --splashBackgroundColor '#FCF8F8' --splashBackgroundColorDark '#FCF8F8'
