@@ -4,6 +4,22 @@
  */
 (function (global) {
   'use strict';
+  // Compara el dia amb els 28 anteriors. Calen almenys 14 dies per a tindre línia base.
+  function signal(daily, date, key) {
+    const day = 86400000, end = Date.parse(date);
+    const values = Object.entries(daily || {})
+      .filter(([d, v]) => Date.parse(d) < end && Date.parse(d) >= end - 28 * day && v[key] > 0)
+      .map(([, v]) => key === 'hrv' ? Math.log(v[key]) : v[key]);
+    const today = daily?.[date]?.[key];
+    if (!(today > 0)) return null;
+    if (values.length < 14) return { today, days: values.length, ready: false };
+    const mean = values.reduce((a, b) => a + b, 0) / values.length;
+    const sd = Math.sqrt(values.reduce((a, b) => a + (b - mean) ** 2, 0) / (values.length - 1));
+    // VFC: roí si baixa més d'1 desviació. FC en repòs: roí si puja més d'1 desviació (mínim 3 bpm).
+    const bad = key === 'hrv' ? Math.log(today) < mean - Math.max(sd, 0.05) : today > mean + Math.max(sd, 3);
+    return { today, days: values.length, ready: true, base: key === 'hrv' ? Math.exp(mean) : mean, bad };
+  }
+
   function evaluate(input) {
     const w = input.wellness || {};
     const components = [];
@@ -31,9 +47,18 @@
       if (readiness !== null && readiness < 60) reasons.push(`Readiness moderat-baix (${readiness}/100)`);
       if (ratio !== null && ratio > 1.3) reasons.push(`Ratio de càrrega ${ratio.toFixed(2)}`);
     } else if (readiness !== null) reasons.push(`Readiness ${readiness}/100`);
+    const hrv = signal(input.daily, input.date, 'hrv'), rhr = signal(input.daily, input.date, 'rhr');
+    if (hrv?.bad) reasons.push(`VFC baixa (${Math.round(hrv.today)} ms, habitual ${Math.round(hrv.base)})`);
+    if (rhr?.bad) reasons.push(`FC en repòs alta (${Math.round(rhr.today)} bpm, habitual ${Math.round(rhr.base)})`);
+    // Només ajusta quan coincideixen les dos senyals.
+    if (hrv?.bad && rhr?.bad) {
+      const major = readiness !== null && readiness < 60;
+      const next = major ? 0.85 : 0.95;
+      if (next < factor) { factor = next; level = major ? 'major' : 'minor'; title = 'Reduir càrrega: VFC i FC en repòs fora del normal'; }
+    }
     const hrSessions = Number(input.hrSessions) || 0;
     if (hrSessions) reasons.push(`FC disponible en ${hrSessions} sessió(ns); es mostra com a context, sense comparar-la amb una línia base encara no establerta.`);
     return { date: input.date, readiness, acuteSrpe: acute, chronicWeeklySrpe: Math.round(chronic), ratio, level, factor, title, reasons, createdAt: Date.now(), hrSessions };
   }
-  global.FlameAdaptationEngine = Object.freeze({ evaluate, version: 1 });
+  global.FlameAdaptationEngine = Object.freeze({ evaluate, signal, version: 1 });
 })(window);

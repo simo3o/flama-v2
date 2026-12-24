@@ -33,3 +33,12 @@ test("l'ajust aprovat redueix la intensitat", () => {
   const after = run('getProgramContext(toYMD(new Date())).intensityPct');
   assert.ok(Math.abs(after - before * 0.85) <= 1, `${before} -> ${after}`);
 });
+
+test('VFC i FC en repòs només ajusten juntes i amb línia base', () => {
+  const run = load();
+  run(`var daily = {}; for (let i = 1; i <= 20; i++) daily[addDaysYMD('2027-02-01', -i)] = { hrv: 60 + i % 3, rhr: 50 + i % 2 }`);
+  const ev = today => run(`daily['2027-02-01'] = ${today}; FlameAdaptationEngine.evaluate({ date: '2027-02-01', daily }).factor`);
+  assert.strictEqual(ev('{ hrv: 40, rhr: 50 }'), 1);
+  assert.strictEqual(ev('{ hrv: 40, rhr: 60 }'), 0.95);
+  assert.strictEqual(run(`FlameAdaptationEngine.evaluate({ date: '2027-02-01', daily: { '2027-02-01': { hrv: 40, rhr: 60 } } }).factor`), 1);
+});

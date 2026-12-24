@@ -68,6 +68,51 @@ async function importHeartRate() {
   } catch (e) { showToast(e.message); }
 }
 
+// Mitjana diària d'una sola font (la que cobreix més dies), per a no mesclar rellotge i banda.
+function dailyAverages(samples) {
+  const sources = {};
+  for (const s of samples) {
+    // Les lectures a partir de les 18 h compten per a la nit del dia següent.
+    const day = toYMD(new Date(Date.parse(s.endDate) + 6 * 3600000));
+    ((sources[s.sourceId || ''] ||= {})[day] ||= []).push(s.value);
+  }
+  const best = Object.values(sources).sort((a, b) => Object.keys(b).length - Object.keys(a).length)[0] || {};
+  return Object.fromEntries(Object.entries(best).map(([d, v]) => [d, Math.round(v.reduce((a, b) => a + b, 0) / v.length * 10) / 10]));
+}
+
+async function importRecovery() {
+  const date = selectedDate;
+  try {
+    const Health = await authorizeHealth(['restingHeartRate', 'heartRateVariability']);
+    const range = { startDate: new Date(`${addDaysYMD(date, -29)}T00:00:00`).toISOString(), endDate: dayRange(date).endDate, limit: 20000 };
+    let found = 0;
+    for (const [key, dataType] of [['rhr', 'restingHeartRate'], ['hrv', 'heartRateVariability']]) {
+      const { samples } = await Health.readSamples({ dataType, ...range });
+      for (const [day, value] of Object.entries(dailyAverages(samples))) {
+        (appState.readiness.daily[day] ||= {})[key] = value;
+        found++;
+      }
+    }
+    if (!found) return showToast('Health Connect no té VFC ni FC en repòs');
+    appState.readiness.lastSync = new Date().toISOString();
+    saveState();
+    if (appState.adaptation.enabled) runAdaptation(date);
+    saveState(); renderToday(); renderRecoverySignals(selectedDate);
+    showToast('VFC i FC en repòs actualitzades');
+  } catch (e) { showToast(e.message); }
+}
+
+function renderRecoverySignals(date) {
+  const el = document.getElementById('recoverySignals');
+  if (!el) return;
+  el.textContent = [['hrv', 'VFC', 'ms'], ['rhr', 'FC en repòs', 'bpm']].map(([key, name, unit]) => {
+    const s = window.FlameAdaptationEngine.signal(appState.readiness.daily, date, key);
+    if (!s) return `${name}: sense dada este dia`;
+    if (!s.ready) return `${name}: ${Math.round(s.today)} ${unit} · línia base ${s.days}/14 dies`;
+    return `${name}: ${Math.round(s.today)} ${unit} (habitual ${Math.round(s.base)}) ${s.bad ? '⚠️' : '✓'}`;
+  }).join(' · ');
+}
+
 async function shareBackup() {
   try {
     const Filesystem = nativePlugin('Filesystem');

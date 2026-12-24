@@ -279,6 +279,8 @@
           <input type="hidden" id="wellEnergy"><div class="wellness-scale" data-field="energy"><button type="button" class="wellness-choice" onclick="setWellnessValue('energy',1,this)">1<span>Molt baixa</span></button><button type="button" class="wellness-choice" onclick="setWellnessValue('energy',2,this)">2<span>Baixa</span></button><button type="button" class="wellness-choice" onclick="setWellnessValue('energy',3,this)">3<span>Normal</span></button><button type="button" class="wellness-choice" onclick="setWellnessValue('energy',4,this)">4<span>Alta</span></button><button type="button" class="wellness-choice" onclick="setWellnessValue('energy',5,this)">5<span>Molt alta</span></button></div>
         </div>
         <button type="button" class="btn btn-tonal btn-block native-only" onclick="importSleep()">😴 Llegir son de Health Connect</button>
+        <button type="button" class="btn btn-tonal btn-block native-only" onclick="importRecovery()">❤️ Llegir VFC i FC en repòs</button>
+        <div class="small-note" id="recoverySignals"></div>
         <button type="button" class="btn btn-primary btn-block" onclick="saveWellness()">💾 Desar benestar</button>
         <div class="small-note" style="margin-top:8px;">Pots deixar camps sense omplir. Les dades s'associen a la data seleccionada.</div>
       </div>

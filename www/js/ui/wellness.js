@@ -28,6 +28,7 @@ function saveWellness() {
   showToast(decision && decision.level !== 'maintain' ? 'Benestar desat · sessió revisada' : 'Benestar desat');
 }
 function loadWellnessForm(date) {
+  renderRecoverySignals(date);
   const w = appState.wellness[date] || {};
   const map = { sleepHours:'wellSleepHours', sleepQuality:'wellSleepQuality', soreness:'wellSoreness', stress:'wellStress', energy:'wellEnergy' };
   for (const [key,id] of Object.entries(map)) {
@@ -46,7 +47,7 @@ function buildAdaptationDecision(date) {
   const chronicWeekly = chronicDaily.reduce((a,b)=>a+b,0)/21*7;
   const ratio = chronicWeekly > 0 ? acute/chronicWeekly : null;
   const hrSessions = Object.values(appState.trainingLoad.sessions || {}).filter(x=>x.date>=addDaysYMD(date,-6)&&x.date<=date&&x.hr&&x.hr.average).length;
-  return window.FlameAdaptationEngine.evaluate({ date, wellness:w, acuteSrpe:acute, chronicWeeklySrpe:chronicWeekly, hrSessions });
+  return window.FlameAdaptationEngine.evaluate({ date, wellness:w, daily:appState.readiness.daily, acuteSrpe:acute, chronicWeeklySrpe:chronicWeekly, hrSessions });
 }
 // Recalcula les càrregues després de qualsevol canvi en l'ajust per recuperació.
 function refreshAfterAdaptation() { invalidateCaches(); renderToday(); }
