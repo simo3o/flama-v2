@@ -4,7 +4,7 @@ function applyTheme() {
   const theme = appState.theme || 'system';
   const dark = theme === 'dark' || (theme === 'system' && darkQuery.matches);
   document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#000000' : '#E65100');
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#1C1B1B' : '#D84315');
   const select = document.getElementById('themeSelect');
   if (select) select.value = theme;
 }

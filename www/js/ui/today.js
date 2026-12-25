@@ -109,6 +109,8 @@ function renderToday() {
   }
 }
 function updateSessionRpeDisplay(value) {
+  const slider = document.getElementById('rpeSlider');
+  if (slider) slider.style.setProperty('--rpe-progress', `${Math.max(0, Math.min(100, ((Number(value) - 1) / 9) * 100))}%`);
   const valueEl = document.getElementById('rpeValue');
   const labelEl = document.getElementById('rpeLabel');
   if (valueEl) valueEl.textContent = String(value);

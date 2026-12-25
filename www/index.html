@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#E65100" />
+  <meta name="theme-color" content="#D84315" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="Flama híbrid" />
@@ -48,17 +48,6 @@
   <script src="./js/ui/theme.js" defer></script>
   <script src="./js/main.js" defer></script>
 
-  <style>
-    .wellness-scale{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:6px}
-    .wellness-choice{min-width:0;padding:9px 2px;border:1px solid var(--md-sys-color-outline-variant);border-radius:11px;background:var(--md-sys-color-surface-container);color:var(--md-sys-color-on-surface);font-weight:800;font-size:1rem;cursor:pointer}
-    .wellness-choice span{display:block;font-size:.58rem;line-height:1.15;font-weight:600;margin-top:4px;overflow-wrap:anywhere}
-    .wellness-choice.active{background:var(--md-sys-color-primary-container);border:2px solid var(--md-sys-color-primary);padding:8px 1px;color:var(--md-sys-color-on-primary-container)}
-    .wellness-field{margin:14px 0}
-    .recovery-status{display:inline-flex;align-items:center;gap:6px;padding:8px 11px;border-radius:999px;font-weight:750;font-size:.8rem;background:var(--md-sys-color-tertiary-container);color:var(--md-sys-color-on-tertiary-container)}
-    .recovery-status.pending{background:var(--md-sys-color-error-container);color:var(--md-sys-color-on-error-container)}
-    @media(max-width:390px){.wellness-choice{font-size:.9rem}.wellness-choice span{font-size:.52rem}}
-  </style>
-
 </head>
 <body>
 
@@ -92,10 +81,10 @@
         <button type="button" class="icon-btn" onclick="changeDay(1)">›</button>
       </div>
 
-      <div id="todayRecoveryBadge" style="display:none;margin:8px 0 12px;"></div>
+      <div id="todayRecoveryBadge" class="recovery-badge-wrap" style="display:none;"></div>
       <button type="button" class="macro-pill" id="todayMacroPill" onclick="openModal('modalMacro')">✦ Cicle 1 · Setmana 1 ⓘ</button>
 
-      <div class="card-elevated">
+      <div class="card-elevated session-card">
         <div class="card-header">
           <div id="todayShiftBadgeWrap"></div>
           <div class="segmented-control">
@@ -104,12 +93,12 @@
           </div>
         </div>
 
-        <div id="dayTrackOverrideNotice" style="display:none; margin-bottom:8px;">
+        <div id="dayTrackOverrideNotice" class="inline-notice" style="display:none;">
           <span class="small-note" style="color:var(--md-sys-color-tertiary); font-weight:700;">⚡ Canvi puntual per a aquest dia</span>
           <button type="button" class="chip-btn" style="margin-left:6px; padding:2px 8px;" onclick="clearDayTrack()">↩ Tornar al defecte</button>
         </div>
 
-        <div id="postGuardPanel" style="display:none; background:var(--md-sys-color-surface-container); padding:10px; border-radius:12px; margin-bottom:10px;">
+        <div id="postGuardPanel" class="inline-panel" style="display:none;">
           <div class="form-label">Protocol Post-Guàrdia (estat de recuperació):</div>
           <div class="pill-row">
             <button type="button" class="btn btn-sm" id="btnFatigueNormal" onclick="setDayFatigue('normal')">😌 Descans Normal (&gt;5h son)</button>
@@ -117,29 +106,29 @@
           </div>
         </div>
 
-        <div id="activePauseBanner" style="display:none; background:var(--md-sys-color-secondary-container); color:var(--md-sys-color-on-secondary-container); padding:12px; border-radius:12px; margin-bottom:10px;">
+        <div id="activePauseBanner" class="banner banner-secondary" style="display:none;">
           <div style="font-weight:800; font-size:0.9rem;" id="pauseBannerTitle">⏸ Programa en pausa</div>
           <div style="font-size:0.82rem; margin:4px 0 8px;" id="pauseBannerDesc"></div>
           <button type="button" class="btn btn-primary btn-sm" onclick="resumeProgramNow()">▶ Reprendre programa avui</button>
         </div>
 
         <div id="workoutBlocksContainer"></div>
-        <div id="sessionVolumeNote" class="small-note" style="margin-top:6px; text-align:center; font-weight:600;"></div>
+        <div id="sessionVolumeNote" class="small-note session-volume-note"></div>
 
         <!-- RPE SLIDER (NOU) -->
-        <div id="rpePanel" style="display:none; margin-top:10px; background:var(--md-sys-color-surface-container); padding:12px; border-radius:12px;">
+        <div id="rpePanel" class="inline-panel rpe-panel" style="display:none;">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
             <div class="form-label" style="margin:0;">RPE de la sessió</div>
-            <div id="rpeValue" style="font-size:1.6rem; font-weight:800; line-height:1; color:var(--md-sys-color-on-surface-variant);">—</div>
+            <div id="rpeValue" class="rpe-value">—</div>
           </div>
-          <div id="rpeLabel" class="small-note" style="margin-bottom:10px; font-weight:600;">Arrossega per seleccionar</div>
+          <div id="rpeLabel" class="small-note rpe-label">Arrossega per seleccionar</div>
           <input type="range" id="rpeSlider" min="1" max="10" step="1" value="5" oninput="onRpeSliderChange(this.value)" onchange="onRpeSliderCommit(this.value)" />
-          <div style="display:flex; justify-content:space-between; font-size:0.7rem; color:var(--md-sys-color-on-surface-variant); margin-top:4px;">
+          <div class="rpe-scale">
             <span>1</span><span>5</span><span>10</span>
           </div>
-          <div id="sessionLoadNote" class="small-note" style="margin-top:8px; font-weight:600;">Introdueix duració i RPE per calcular la càrrega interna.</div>
+          <div id="sessionLoadNote" class="small-note session-load-note">Introdueix duració i RPE per calcular la càrrega interna.</div>
         </div>
-        <div id="sessionMetricsPanel" class="card" style="margin-top:10px; padding:12px;">
+        <div id="sessionMetricsPanel" class="card session-metrics-card">
           <div class="form-label">Dades reals de la sessió</div>
           <div class="form-group">
             <label class="form-label" for="sessionDuration">Duració real (minuts)</label>
@@ -183,18 +172,18 @@
       <div class="card">
         <div class="cal-header">
           <button type="button" class="icon-btn" onclick="changeCalMonth(-1)">‹</button>
-          <div style="text-align:center;">
-            <div class="card-title" id="calMonthTitle" style="text-transform:capitalize;">—</div>
-            <button type="button" class="macro-pill" id="calMacroPill" style="margin:4px 0 0;" onclick="openModal('modalMacro')">✦ Cicle 1 ⓘ</button>
+          <div class="cal-header-center">
+            <div class="card-title cal-month-title" id="calMonthTitle">—</div>
+            <button type="button" class="macro-pill cal-macro-pill" id="calMacroPill" onclick="openModal('modalMacro')">✦ Cicle 1 ⓘ</button>
           </div>
           <button type="button" class="icon-btn" onclick="changeCalMonth(1)">›</button>
         </div>
-        <div class="cal-grid" style="margin-bottom:4px;">
+        <div class="cal-grid cal-weekdays">
           <div class="cal-dow">Dl</div><div class="cal-dow">Dt</div><div class="cal-dow">Dc</div>
           <div class="cal-dow">Dj</div><div class="cal-dow">Dv</div><div class="cal-dow">Ds</div><div class="cal-dow">Dg</div>
         </div>
         <div class="cal-grid" id="calDaysGrid"></div>
-        <div class="pill-row" style="margin-top:12px; justify-content:center;">
+        <div class="pill-row calendar-legend">
           <span class="small-note"><span class="dot dot-guard" style="display:inline-block;"></span> Guàrdia</span>
           <span class="small-note"><span class="dot dot-post" style="display:inline-block;"></span> Post-Guàrdia</span>
           <span class="small-note"><span class="dot dot-done" style="display:inline-block;"></span> Completat</span>
@@ -230,7 +219,7 @@
           <button type="button" class="chip-btn" onclick="setPrFilter('Híbrid', this)">Híbrid</button>
           <button type="button" class="chip-btn" onclick="setPrFilter('Gimnàstics', this)">Gimnàstics</button>
         </div>
-        <div id="prListContainer" style="margin-top:10px;"></div>
+        <div id="prListContainer" class="pr-list"></div>
       </div>
     </section>
 
@@ -243,7 +232,7 @@
           </div>
         </div>
         <div id="volumePanel"></div>
-        <button type="button" class="btn btn-outlined btn-sm btn-block" style="margin-top:12px;" onclick="switchTab('wellness')">← Tornar a Benestar</button>
+        <button type="button" class="btn btn-outlined btn-sm btn-block volume-back" onclick="switchTab('wellness')">← Tornar a Benestar</button>
       </div>
     </section>
 
@@ -335,8 +324,8 @@
     </section>
   </main>
 
-  <nav class="bottom-nav">
-    <button type="button" class="nav-item active" id="nav-today" onclick="switchTab('today')"><span class="nav-icon">🏋️</span><span>Avui</span></button>
+  <nav class="bottom-nav" aria-label="Navegació principal">
+    <button type="button" class="nav-item active" id="nav-today" aria-current="page" onclick="switchTab('today')"><span class="nav-icon">🏋️</span><span>Avui</span></button>
     <button type="button" class="nav-item" id="nav-calendar" onclick="switchTab('calendar')"><span class="nav-icon">📅</span><span>Calendari</span></button>
     <button type="button" class="nav-item" id="nav-prs" onclick="switchTab('prs')"><span class="nav-icon">🏆</span><span>Marques</span></button>
     <button type="button" class="nav-item" id="nav-wellness" onclick="switchTab('wellness')"><span class="nav-icon">💚</span><span>Benestar</span></button>

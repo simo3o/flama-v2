@@ -3,10 +3,10 @@
    ========================================================= */
 function switchTab(tab) {
   document.querySelectorAll('.view-section').forEach(s => s.classList.remove('active'));
-  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => { n.classList.remove('active'); n.removeAttribute('aria-current'); });
   const sec = document.getElementById('view-' + tab), nav = document.getElementById('nav-' + tab);
   if (sec) sec.classList.add('active');
-  if (nav) nav.classList.add('active');
+  if (nav) { nav.classList.add('active'); nav.setAttribute('aria-current', 'page'); }
   if (tab === 'calendar') renderCalendar();
   if (tab === 'backup') { renderVolume(); applyTheme(); }
   if (tab === 'wellness' && isNativeApp()) ensureHealth(selectedDate);
