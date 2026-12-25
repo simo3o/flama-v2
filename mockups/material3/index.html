@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Flama híbrida · Mock-ups Material 3</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Roboto+Flex:opsz,wght@8..144,400..700&display=swap" rel="stylesheet" />
+<style>
+  /* ============ BASE ============ */
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Roboto", system-ui, sans-serif;
+    background: #2b2523;
+    color: #eee;
+    padding: 32px 16px;
+  }
+  h1 { font-size: 1.4rem; font-weight: 700; text-align: center; margin-bottom: 4px; }
+  .subtitle { text-align: center; color: #b9afc9; font-size: .85rem; margin-bottom: 32px; }
+  .gallery { display: flex; flex-wrap: wrap; gap: 28px; justify-content: center; }
+  .mockup-label { text-align: center; font-size: .8rem; color: #b9afc9; margin-top: 10px; }
+
+  /* ============ MARK O TELÈFON ============ */
+  .phone {
+    width: 360px;
+    background: var(--m3-surface);
+    border-radius: 36px;
+    border: 8px solid #111;
+    box-shadow: 0 24px 60px rgba(0,0,0,.5);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    color: var(--m3-on-surface);
+  }
+
+  /* ============ MATERIAL 3 TOKENS (seed #D84315, como la app actual) ============ */
+  .phone {
+    --m3-primary: #D84315;
+    --m3-on-primary: #FFFFFF;
+    --m3-primary-container: #FFDBCF;
+    --m3-on-primary-container: #3B0900;
+    --m3-secondary: #535F70;
+    --m3-on-secondary: #FFFFFF;
+    --m3-secondary-container: #D7E3F7;
+    --m3-on-secondary-container: #101C2B;
+    --m3-tertiary: #006874;
+    --m3-on-tertiary: #FFFFFF;
+    --m3-tertiary-container: #97F0FF;
+    --m3-on-tertiary-container: #001F24;
+    --m3-surface: #FCF8F8;
+    --m3-surface-dim: #DED8D6;
+    --m3-surface-container-lowest: #FFFFFF;
+    --m3-surface-container-low: #F6F2F2;
+    --m3-surface-container: #F1ECEC;
+    --m3-surface-container-high: #EBE6E6;
+    --m3-surface-container-highest: #E5E1E1;
+    --m3-on-surface: #1C1B1B;
+    --m3-on-surface-variant: #4F4541;
+    --m3-outline: #817470;
+    --m3-outline-variant: #D3C3BE;
+    --m3-error: #BA1A1A;
+    --m3-error-container: #FFDAD6;
+    --m3-on-error-container: #410002;
+    --m3-success: #1B6D32;
+    --m3-success-container: #A6F5B0;
+    --m3-on-success-container: #002109;
+    --m3-warning-container: #FFDEAA;
+    --m3-on-warning-container: #271900;
+
+    /* Shape scale M3 */
+    --m3-shape-xs: 4px;
+    --m3-shape-sm: 8px;
+    --m3-shape-md: 12px;
+    --m3-shape-lg: 16px;
+    --m3-shape-xl: 28px;
+    --m3-shape-full: 999px;
+  }
+
+  /* ============ TOP APP BAR (petita) ============ */
+  .m3-top-bar {
+    background: var(--m3-surface);
+    padding: 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .m3-top-bar .title {
+    font-size: 1.35rem;
+    font-weight: 400;
+    color: var(--m3-on-surface);
+  }
+  .m3-top-bar .icon-btn {
+    width: 40px; height: 40px;
+    border-radius: var(--m3-shape-full);
+    border: none;
+    background: transparent;
+    color: var(--m3-on-surface-variant);
+    font-size: 1.2rem;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+
+  /* ============ NAVIGATION BAR (inferior) ============ */
+  .m3-nav-bar {
+    margin-top: auto;
+    background: var(--m3-surface-container);
+    display: flex;
+    justify-content: space-around;
+    padding: 12px 8px calc(12px + env(safe-area-inset-bottom));
+    border-radius: 0;
+  }
+  .m3-nav-item {
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+    color: var(--m3-on-surface-variant);
+    font-size: .68rem; font-weight: 500;
+    background: none; border: none; cursor: default;
+    padding: 0;
+  }
+  .m3-nav-item .indicator {
+    width: 56px; height: 30px;
+    border-radius: var(--m3-shape-full);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.1rem;
+  }
+  .m3-nav-item.active { color: var(--m3-on-surface); }
+  .m3-nav-item.active .indicator { background: var(--m3-secondary-container); color: var(--m3-on-secondary-container); }
+
+  /* ============ CONTENT ============ */
+  .m3-content { padding: 0 16px 16px; display: flex; flex-direction: column; gap: 12px; flex: 1; }
+
+  /* Cards M3 (variant farcit / tonal) */
+  .m3-card {
+    background: var(--m3-surface-container-low);
+    border-radius: var(--m3-shape-xl);
+    padding: 20px;
+  }
+  .m3-card.tonal { background: var(--m3-secondary-container); color: var(--m3-on-secondary-container); }
+  .m3-card.primary { background: var(--m3-primary-container); color: var(--m3-on-primary-container); }
+  .m3-card h3 { font-size: 1rem; font-weight: 500; margin-bottom: 4px; }
+  .m3-card p { font-size: .82rem; opacity: .85; }
+
+  /* Botons M3 */
+  .m3-btn {
+    border: none; cursor: default;
+    font-family: inherit; font-size: .85rem; font-weight: 500;
+    padding: 0 24px; height: 40px;
+    border-radius: var(--m3-shape-full);
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  }
+  .m3-btn.filled { background: var(--m3-primary); color: var(--m3-on-primary); }
+  .m3-btn.tonal { background: var(--m3-secondary-container); color: var(--m3-on-secondary-container); }
+  .m3-btn.outlined { background: transparent; color: var(--m3-primary); border: 1px solid var(--m3-outline); }
+  .m3-btn.text { background: transparent; color: var(--m3-primary); padding: 0 12px; }
+  .m3-btn.block { width: 100%; }
+
+  /* FAB M3 */
+  .m3-fab {
+    width: 56px; height: 56px;
+    border-radius: var(--m3-shape-lg);
+    background: var(--m3-primary-container);
+    color: var(--m3-on-primary-container);
+    border: none;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.5rem;
+    box-shadow: 0 4px 8px rgba(0,0,0,.18);
+  }
+
+  /* Chip M3 */
+  .m3-chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    height: 32px; padding: 0 12px;
+    border-radius: var(--m3-shape-sm);
+    border: 1px solid var(--m3-outline-variant);
+    background: transparent;
+    color: var(--m3-on-surface-variant);
+    font-size: .78rem; font-weight: 500;
+  }
+  .m3-chip.selected {
+    background: var(--m3-secondary-container);
+    color: var(--m3-on-secondary-container);
+    border-color: transparent;
+  }
+  .m3-chip-row { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  /* Segmented button M3 */
+  .m3-segmented {
+    display: inline-flex;
+    border: 1px solid var(--m3-outline);
+    border-radius: var(--m3-shape-full);
+    overflow: hidden;
+  }
+  .m3-segmented button {
+    border: none; background: transparent;
+    padding: 8px 20px;
+    font-family: inherit; font-size: .8rem; font-weight: 500;
+    color: var(--m3-on-surface-variant);
+  }
+  .m3-segmented button.active {
+    background: var(--m3-secondary-container);
+    color: var(--m3-on-secondary-container);
+  }
+
+  /* Llistes M3 */
+  .m3-list { display: flex; flex-direction: column; }
+  .m3-list-item {
+    display: flex; align-items: center; gap: 16px;
+    padding: 12px 4px;
+  }
+  .m3-list-item .leading {
+    width: 40px; height: 40px; border-radius: var(--m3-shape-full);
+    background: var(--m3-surface-container-high);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.1rem; flex-shrink: 0;
+  }
+  .m3-list-item .headline { font-size: .92rem; font-weight: 500; }
+  .m3-list-item .supporting { font-size: .78rem; color: var(--m3-on-surface-variant); }
+  .m3-list-item .trailing { margin-left: auto; font-size: .85rem; font-weight: 700; color: var(--m3-primary); }
+  .m3-divider { height: 1px; background: var(--m3-outline-variant); margin: 0 4px; }
+
+  /* Slider M3 (RPE) */
+  .m3-slider-label { display: flex; justify-content: space-between; align-items: baseline; }
+  .m3-slider-label .value { font-size: 2rem; font-weight: 700; color: var(--m3-primary); }
+  .m3-slider {
+    -webkit-appearance: none; appearance: none;
+    width: 100%; height: 4px; border-radius: 2px;
+    background: linear-gradient(to right, var(--m3-primary) 0%, var(--m3-primary) 50%, var(--m3-surface-container-highest) 50%);
+    margin: 16px 0 4px;
+  }
+  .m3-slider::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none;
+    width: 24px; height: 24px; border-radius: var(--m3-shape-full);
+    background: var(--m3-primary);
+    border: 2px solid var(--m3-surface);
+    box-shadow: 0 1px 3px rgba(0,0,0,.3);
+  }
+  .m3-slider-labels { display: flex; justify-content: space-between; font-size: .68rem; color: var(--m3-on-surface-variant); }
+
+  /* Switch M3 */
+  .m3-switch-row { display: flex; align-items: center; justify-content: space-between; padding: 8px 0; }
+  .m3-switch {
+    width: 52px; height: 32px; border-radius: var(--m3-shape-full);
+    background: var(--m3-surface-container-highest);
+    border: 2px solid var(--m3-outline);
+    position: relative; flex-shrink: 0;
+  }
+  .m3-switch::after {
+    content: ""; position: absolute; top: 6px; left: 6px;
+    width: 16px; height: 16px; border-radius: var(--m3-shape-full);
+    background: var(--m3-outline);
+  }
+  .m3-switch.on { background: var(--m3-primary); border-color: var(--m3-primary); }
+  .m3-switch.on::after { left: 24px; width: 24px; height: 24px; top: 2px; background: var(--m3-on-primary); }
+
+  /* Calendari M3 */
+  .m3-cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; }
+  .m3-cal-dow { font-size: .65rem; font-weight: 700; color: var(--m3-on-surface-variant); padding: 4px 0; }
+  .m3-cal-day {
+    aspect-ratio: 1;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    border-radius: var(--m3-shape-full);
+    font-size: .8rem; font-weight: 500;
+    position: relative;
+  }
+  .m3-cal-day .dot { width: 5px; height: 5px; border-radius: 50%; margin-top: 2px; }
+  .m3-cal-day.guard { background: var(--m3-error-container); color: var(--m3-on-error-container); }
+  .m3-cal-day.guard .dot { background: var(--m3-error); }
+  .m3-cal-day.done { background: var(--m3-success-container); color: var(--m3-on-success-container); }
+  .m3-cal-day.done .dot { background: var(--m3-success); }
+  .m3-cal-day.hybrid { background: var(--m3-tertiary-container); color: var(--m3-on-tertiary-container); }
+  .m3-cal-day.hybrid .dot { background: var(--m3-tertiary); }
+  .m3-cal-day.test { border: 2px solid var(--m3-primary); color: var(--m3-primary); }
+  .m3-cal-day.today { outline: 2px solid var(--m3-primary); outline-offset: 1px; }
+  .m3-cal-day.empty { visibility: hidden; }
+
+  /* Escenes auxiliars */
+  .scene-title { font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--m3-on-surface-variant); margin: 4px 0; }
+  .row { display: flex; gap: 8px; align-items: center; }
+  .space-between { justify-content: space-between; }
+</style>
+</head>
+<body>
+
+<h1>🔥 Flama híbrida — Mock-ups Material 3</h1>
+<p class="subtitle">Propuesta de disseny segons les pautes Material 3 de Google (Android). Seed color #D84315 de la app actual.</p>
+
+<div class="gallery">
+
+  <!-- ============ 1. AVUI ============ -->
+  <div>
+    <div class="phone">
+      <div class="m3-top-bar">
+        <button class="icon-btn">☰</button>
+        <span class="title">Avui</span>
+      </div>
+      <div class="m3-content">
+        <div class="row space-between">
+          <div>
+            <div style="font-size:1.1rem; font-weight:700;">Dimarts, 10 de juny</div>
+            <div style="font-size:.78rem; color:var(--m3-on-surface-variant);">Cicle 2 · Setmana 5 · Motor aeròbic</div>
+          </div>
+          <span class="m3-chip selected">🔥 Guàrdia 1-3</span>
+        </div>
+
+        <div class="m3-segmented">
+          <button class="active">Funcional</button>
+          <button>Híbrid</button>
+        </div>
+
+        <div class="m3-card primary">
+          <h3>🏋️ Forces — Front Squat</h3>
+          <p>4×5 @ 132 kg · RPE objectiu 7</p>
+          <div class="row" style="margin-top:12px;">
+            <span class="m3-chip">⏱ 45 min</span>
+            <span class="m3-chip">📊 Volum alt</span>
+          </div>
+        </div>
+
+        <div class="m3-card">
+          <h3>🥇 Metcon «Fran»</h3>
+          <p>21-15-9 · Thrusters 43 kg · Pull-ups</p>
+          <p style="margin-top:6px;">Objectiu: &lt; 6:00</p>
+        </div>
+
+        <div class="m3-card">
+          <div class="m3-slider-label">
+            <span style="font-size:.85rem; font-weight:500;">RPE de la sessió</span>
+            <span class="value">7</span>
+          </div>
+          <input type="range" class="m3-slider" min="1" max="10" value="7" readonly />
+          <div class="m3-slider-labels"><span>1 · Muy fácil</span><span>10 · Màxim</span></div>
+        </div>
+
+        <button class="m3-btn filled block">✓ Marcar sessió completada</button>
+        <div class="row" style="justify-content:center;">
+          <button class="m3-btn text">No puc entrenar</button>
+          <button class="m3-btn text">Pausar programa</button>
+        </div>
+      </div>
+      <div class="m3-nav-bar">
+        <div class="m3-nav-item active"><span class="indicator">🏠</span>Avui</div>
+        <div class="m3-nav-item"><span class="indicator">📅</span>Calendari</div>
+        <div class="m3-nav-item"><span class="indicator">🏆</span>Marques</div>
+        <div class="m3-nav-item"><span class="indicator">💓</span>Benestar</div>
+      </div>
+    </div>
+    <p class="mockup-label">1 · Avui — sessió del dia</p>
+  </div>
+
+  <!-- ============ 2. CALENDARI ============ -->
+  <div>
+    <div class="phone">
+      <div class="m3-top-bar">
+        <span class="title">Calendari</span>
+      </div>
+      <div class="m3-content">
+        <div class="row space-between">
+          <button class="m3-btn icon-btn" style="width:40px;height:40px;border-radius:50%;border:none;background:transparent;font-size:1.2rem;">‹</button>
+          <div style="text-align:center;">
+            <div style="font-size:1.05rem; font-weight:500; text-transform:capitalize;">juny 2025</div>
+            <span class="m3-chip selected" style="margin-top:4px;">✦ Cicle 2 ⓘ</span>
+          </div>
+          <button class="m3-btn icon-btn" style="width:40px;height:40px;border-radius:50%;border:none;background:transparent;font-size:1.2rem;">›</button>
+        </div>
+
+        <div class="m3-card">
+          <div class="m3-cal-grid">
+            <div class="m3-cal-dow">Dl</div><div class="m3-cal-dow">Dt</div><div class="m3-cal-dow">Dc</div>
+            <div class="m3-cal-dow">Dj</div><div class="m3-cal-dow">Dv</div><div class="m3-cal-dow">Ds</div><div class="m3-cal-dow">Dg</div>
+
+            <div class="m3-cal-day empty"></div><div class="m3-cal-day empty"></div>
+            <div class="m3-cal-day done">1<span class="dot"></span></div>
+            <div class="m3-cal-day guard">2<span class="dot"></span></div>
+            <div class="m3-cal-day guard">3<span class="dot"></span></div>
+            <div class="m3-cal-day done">4<span class="dot"></span></div>
+            <div class="m3-cal-day hybrid">5<span class="dot"></span></div>
+
+            <div class="m3-cal-day done">6<span class="dot"></span></div>
+            <div class="m3-cal-day guard today">7<span class="dot"></span></div>
+            <div class="m3-cal-day guard">8<span class="dot"></span></div>
+            <div class="m3-cal-day done">9<span class="dot"></span></div>
+            <div class="m3-cal-day test">10</div>
+            <div class="m3-cal-day hybrid">11<span class="dot"></span></div>
+            <div class="m3-cal-day done">12<span class="dot"></span></div>
+
+            <div class="m3-cal-day done">13<span class="dot"></span></div>
+            <div class="m3-cal-day guard">14<span class="dot"></span></div>
+            <div class="m3-cal-day guard">15<span class="dot"></span></div>
+            <div class="m3-cal-day done">16<span class="dot"></span></div>
+            <div class="m3-cal-day done">17<span class="dot"></span></div>
+            <div class="m3-cal-day hybrid">18<span class="dot"></span></div>
+            <div class="m3-cal-day done">19<span class="dot"></span></div>
+          </div>
+        </div>
+
+        <div class="scene-title">Llegenda</div>
+        <div class="m3-chip-row">
+          <span class="m3-chip">● Guàrdia</span>
+          <span class="m3-chip">● Completat</span>
+          <span class="m3-chip">● Híbrid</span>
+          <span class="m3-chip">● Test</span>
+        </div>
+
+        <div class="m3-card tonal">
+          <h3>📅 Pròxim repte: Test de Front Squat</h3>
+          <p>Dia 10 de juny · 1RM estimat actual: 140 kg</p>
+          <button class="m3-btn tonal" style="margin-top:12px; background:var(--m3-surface); color:var(--m3-primary);">Veure detalls</button>
+        </div>
+      </div>
+      <div class="m3-nav-bar">
+        <div class="m3-nav-item"><span class="indicator">🏠</span>Avui</div>
+        <div class="m3-nav-item active"><span class="indicator">📅</span>Calendari</div>
+        <div class="m3-nav-item"><span class="indicator">🏆</span>Marques</div>
+        <div class="m3-nav-item"><span class="indicator">💓</span>Benestar</div>
+      </div>
+    </div>
+    <p class="mockup-label">2 · Calendari — mes amb codi de colors</p>
+  </div>
+
+  <!-- ============ 3. BENESTAR ============ -->
+  <div>
+    <div class="phone">
+      <div class="m3-top-bar">
+        <span class="title">Benestar</span>
+      </div>
+      <div class="m3-content">
+        <div class="m3-card primary">
+          <h3>💓 Check-in del dia</h3>
+          <p>Com arribes avui? Això ajusta la càrrega recomanada.</p>
+        </div>
+
+        <div class="m3-card">
+          <div class="scene-title">Nivell d'energia</div>
+          <div class="m3-chip-row">
+            <span class="m3-chip">😴 1</span>
+            <span class="m3-chip">😕 2</span>
+            <span class="m3-chip selected">🙂 3</span>
+            <span class="m3-chip">😄 4</span>
+            <span class="m3-chip">🤩 5</span>
+          </div>
+        </div>
+
+        <div class="m3-card">
+          <div class="scene-title">Qualitat del son</div>
+          <div class="m3-slider-label">
+            <span style="font-size:.85rem;">Hores de son</span>
+            <span class="value" style="font-size:1.4rem;">7h 20m</span>
+          </div>
+          <input type="range" class="m3-slider" min="0" max="12" value="7.3" readonly />
+        </div>
+
+        <div class="m3-card">
+          <div class="m3-switch-row">
+            <div>
+              <div style="font-size:.9rem; font-weight:500;">Guàrdia dura (&lt;4h son)</div>
+              <div style="font-size:.75rem; color:var(--m3-on-surface-variant);">Redueix la càrrega un 5%</div>
+            </div>
+            <div class="m3-switch"></div>
+          </div>
+          <div class="m3-divider"></div>
+          <div class="m3-switch-row">
+            <div>
+              <div style="font-size:.9rem; font-weight:500;">Aquñales molèsties</div>
+              <div style="font-size:.75rem; color:var(--m3-on-surface-variant);">Avisar per prehabilitació</div>
+            </div>
+            <div class="m3-switch on"></div>
+          </div>
+        </div>
+
+        <div class="m3-card tonal">
+          <h3>📈 Readiness: 82%</h3>
+          <p>Bon dia per empènyer fort a la sessió de Forces.</p>
+        </div>
+
+        <button class="m3-btn filled block">Desar check-in</button>
+      </div>
+      <div class="m3-nav-bar">
+        <div class="m3-nav-item"><span class="indicator">🏠</span>Avui</div>
+        <div class="m3-nav-item"><span class="indicator">📅</span>Calendari</div>
+        <div class="m3-nav-item"><span class="indicator">🏆</span>Marques</div>
+        <div class="m3-nav-item active"><span class="indicator">💓</span>Benestar</div>
+      </div>
+    </div>
+    <p class="mockup-label">3 · Benestar — check-in diari</p>
+  </div>
+
+  <!-- ============ 4. MARQUES ============ -->
+  <div>
+    <div class="phone">
+      <div class="m3-top-bar">
+        <span class="title">Marques</span>
+        <button class="m3-fab" style="margin-left:auto; width:40px; height:40px; border-radius:12px; font-size:1.2rem;">+</button>
+      </div>
+      <div class="m3-content">
+        <div class="m3-chip-row">
+          <span class="m3-chip selected">Tots</span>
+          <span class="m3-chip">Força</span>
+          <span class="m3-chip">Olímpics</span>
+          <span class="m3-chip">Híbrid</span>
+          <span class="m3-chip">Gimnàstics</span>
+        </div>
+
+        <div class="m3-card">
+          <div class="scene-title">Percentils màster (segons pes i edat)</div>
+          <div class="m3-list">
+            <div class="m3-list-item">
+              <div class="leading">🏋️</div>
+              <div>
+                <div class="headline">Front Squat</div>
+                <div class="supporting">132 kg · Percentil 78</div>
+              </div>
+              <div class="trailing">↑ 4 kg</div>
+            </div>
+            <div class="m3-divider"></div>
+            <div class="m3-list-item">
+              <div class="leading">🏗️</div>
+              <div>
+                <div class="headline">Pes mort</div>
+                <div class="supporting">160 kg · Percentil 71</div>
+              </div>
+              <div class="trailing">↑ 5 kg</div>
+            </div>
+            <div class="m3-divider"></div>
+            <div class="m3-list-item">
+              <div class="leading">🥇</div>
+              <div>
+                <div class="headline">Snatch</div>
+                <div class="supporting">95 kg · Percentil 65</div>
+              </div>
+              <div class="trailing">→</div>
+            </div>
+            <div class="m3-divider"></div>
+            <div class="m3-list-item">
+              <div class="leading">🤸</div>
+              <div>
+                <div class="headline">Muscle-up</div>
+                <div class="supporting">8 reps · Percentil 82</div>
+              </div>
+              <div class="trailing">↑ 2</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="m3-card tonal">
+          <h3>🏆 Récord personal recent</h3>
+          <p>Back Squat 150 kg · fa 3 dies · +10 kg des de l'últim test</p>
+        </div>
+      </div>
+      <div class="m3-nav-bar">
+        <div class="m3-nav-item"><span class="indicator">🏠</span>Avui</div>
+        <div class="m3-nav-item"><span class="indicator">📅</span>Calendari</div>
+        <div class="m3-nav-item active"><span class="indicator">🏆</span>Marques</div>
+        <div class="m3-nav-item"><span class="indicator">💓</span>Benestar</div>
+      </div>
+    </div>
+    <p class="mockup-label">4 · Marques — PRs i percentils</p>
+  </div>
+
+  <!-- ============ 5. COMPONENTS ============ -->
+  <div>
+    <div class="phone">
+      <div class="m3-top-bar">
+        <span class="title">Components M3</span>
+      </div>
+      <div class="m3-content">
+        <div class="scene-title">Botons</div>
+        <div class="row" style="flex-wrap:wrap;">
+          <button class="m3-btn filled">Filled</button>
+          <button class="m3-btn tonal">Tonal</button>
+          <button class="m3-btn outlined">Outlined</button>
+          <button class="m3-btn text">Text</button>
+        </div>
+
+        <div class="scene-title">Chips</div>
+        <div class="m3-chip-row">
+          <span class="m3-chip">Assist</span>
+          <span class="m3-chip selected">✓ Filter</span>
+          <span class="m3-chip">＋ Input</span>
+        </div>
+
+        <div class="scene-title">Targetes</div>
+        <div class="row" style="flex-wrap:wrap;">
+          <div class="m3-card" style="flex:1; min-width:140px;"><h3>Elevada</h3><p>Surface container low</p></div>
+          <div class="m3-card tonal" style="flex:1; min-width:140px;"><h3>Tonal</h3><p>Secondary container</p></div>
+        </div>
+        <div class="m3-card primary"><h3>Farcida primària</h3><p>Primary container — per Highlights</p></div>
+
+        <div class="scene-title">FAB</div>
+        <div class="row">
+          <div class="m3-fab">＋</div>
+          <div class="m3-fab" style="border-radius:50%;">✎</div>
+          <div class="m3-fab" style="background:var(--m3-primary); color:var(--m3-on-primary);">★</div>
+        </div>
+
+        <div class="scene-title">Switchos</div>
+        <div class="m3-switch-row">
+          <span style="font-size:.9rem;">Desactivat</span>
+          <div class="m3-switch"></div>
+        </div>
+        <div class="m3-switch-row">
+          <span style="font-size:.9rem;">Activat</span>
+          <div class="m3-switch on"></div>
+        </div>
+
+        <div class="scene-title">Segmented button</div>
+        <div class="m3-segmented">
+          <button class="active">Dia</button>
+          <button>Setmana</button>
+          <button>Mes</button>
+        </div>
+      </div>
+      <div class="m3-nav-bar">
+        <div class="m3-nav-item"><span class="indicator">🏠</span>Avui</div>
+        <div class="m3-nav-item"><span class="indicator">📅</span>Calendari</div>
+        <div class="m3-nav-item"><span class="indicator">🏆</span>Marques</div>
+        <div class="m3-nav-item"><span class="indicator">💓</span>Benestar</div>
+      </div>
+    </div>
+    <p class="mockup-label">5 · Catàleg de components Material 3</p>
+  </div>
+
+</div>
+
+</body>
+</html>
