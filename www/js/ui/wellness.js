@@ -41,14 +41,34 @@ function loadWellnessForm(date) {
 function getDailySrpe(date) {
   return Object.values(appState.trainingLoad.sessions || {}).filter(x => x.date === date).reduce((sum,x)=>sum+(Number(x.srpe)||0),0);
 }
+// Càrrega diària: TRIMP (Banister) quan hi ha FC de la sessió + FCR de Health Connect,
+// sinó sRPE. Retorna el valor i si s'ha usat TRIMP.
+function getDailyLoad(date) {
+  const sessions = Object.values(appState.trainingLoad.sessions || {}).filter(x => x.date === date);
+  const rhr = appState.readiness.daily[date]?.rhr;
+  const birthYear = appState.profile.birthYear;
+  const age = birthYear ? new Date().getFullYear() - Number(birthYear) : null;
+  const engine = window.FlameBiometricsEngine;
+  let usedTrimp = false;
+  const value = sessions.reduce((sum, s) => {
+    const trimp = (engine && rhr > 0 && age > 0)
+      ? engine.computeTrimp(s.durationMin, s.hr?.average, rhr, age)
+      : null;
+    if (trimp !== null) { usedTrimp = true; return sum + trimp; }
+    return sum + (Number(s.srpe) || 0);
+  }, 0);
+  return { value, usedTrimp };
+}
 function buildAdaptationDecision(date) {
   const w = appState.wellness[date] || {};
-  const acute = Array.from({length:7},(_,i)=>getDailySrpe(addDaysYMD(date,-i))).reduce((a,b)=>a+b,0);
-  const chronicDaily = Array.from({length:21},(_,i)=>getDailySrpe(addDaysYMD(date,-(i+7))));
-  const chronicWeekly = chronicDaily.reduce((a,b)=>a+b,0)/21*7;
+  const acuteInfo = Array.from({length:7},(_,i)=>getDailyLoad(addDaysYMD(date,-i)));
+  const acute = acuteInfo.reduce((a,b)=>a+b.value,0);
+  const chronicDaily = Array.from({length:21},(_,i)=>getDailyLoad(addDaysYMD(date,-(i+7))));
+  const chronicWeekly = chronicDaily.reduce((a,b)=>a+b.value,0)/21*7;
   const ratio = chronicWeekly > 0 ? acute/chronicWeekly : null;
+  const usedTrimp = acuteInfo.some(d => d.usedTrimp) || chronicDaily.some(d => d.usedTrimp);
   const hrSessions = Object.values(appState.trainingLoad.sessions || {}).filter(x=>x.date>=addDaysYMD(date,-6)&&x.date<=date&&x.hr&&x.hr.average).length;
-  return window.FlameAdaptationEngine.evaluate({ date, wellness:w, daily:appState.readiness.daily, acuteSrpe:acute, chronicWeeklySrpe:chronicWeekly, hrSessions, sessions:appState.trainingLoad.sessions });
+  return window.FlameAdaptationEngine.evaluate({ date, wellness:w, daily:appState.readiness.daily, acuteSrpe:acute, chronicWeeklySrpe:chronicWeekly, hrSessions, sessions:appState.trainingLoad.sessions, usedTrimp });
 }
 // Recalcula les càrregues després de qualsevol canvi en l'ajust per recuperació.
 function removeAdjustment(date = selectedDate) {

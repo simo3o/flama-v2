@@ -45,6 +45,8 @@
     const acute = Number(input.acuteSrpe) || 0;
     const chronic = Number(input.chronicWeeklySrpe) || 0;
     const ratio = chronic > 0 ? acute / chronic : null;
+    const usedTrimp = input.usedTrimp === true;
+    const loadLabel = usedTrimp ? 'TRIMP' : 'sRPE';
     const hrv = signal(input.daily, input.date, 'hrv'), rhr = signal(input.daily, input.date, 'rhr');
     // Les hores de son soles no redueixen: cal una altra sensació, o VFC / FC en repòs fora del normal.
     const onlySleep = components.length === 1 && Number.isFinite(Number(w.sleepHours));
@@ -56,11 +58,11 @@
       reasons.push(`Readiness baix (${readiness}/100)`);
     } else if (ratio !== null && ratio > 1.5) {
       level = 'major'; factor = 0.90; title = 'Reduir càrrega per acumulació elevada';
-      reasons.push(`Càrrega aguda/crònica elevada (${ratio.toFixed(2)})`);
+      reasons.push(`Càrrega aguda/crònica elevada (${ratio.toFixed(2)} · ${loadLabel})`);
     } else if ((score !== null && score < 60) || (ratio !== null && ratio > 1.3)) {
       level = 'minor'; factor = 0.95; title = 'Reducció lleu de la intensitat';
       if (score !== null && score < 60) reasons.push(`Readiness moderat-baix (${readiness}/100)`);
-      if (ratio !== null && ratio > 1.3) reasons.push(`Ratio de càrrega ${ratio.toFixed(2)}`);
+      if (ratio !== null && ratio > 1.3) reasons.push(`Ratio de càrrega ${ratio.toFixed(2)} · ${loadLabel}`);
     } else if (score !== null) reasons.push(`Readiness ${readiness}/100`);
     if (hrv?.bad) reasons.push(`VFC baixa (${Math.round(hrv.today)} ms, habitual ${Math.round(hrv.base)})`);
     if (rhr?.bad) reasons.push(`FC en repòs alta (${Math.round(rhr.today)} bpm, habitual ${Math.round(rhr.base)})`);
@@ -71,9 +73,10 @@
       if (next < factor) { factor = next; level = major ? 'major' : 'minor'; title = 'Reduir càrrega: VFC i FC en repòs fora del normal'; }
     }
     if (bioRecovery !== null) reasons.push(`Recovery Score biomètric: ${bioRecovery}/100 (VFC + FCR + Son)`);
+    if (usedTrimp) reasons.push('Càrrega calculada amb TRIMP (FC de la sessió + FC en repòs de Health Connect).');
     const hrSessions = Number(input.hrSessions) || 0;
     if (hrSessions) reasons.push(`FC disponible en ${hrSessions} sessió(ns); es mostra com a context, sense comparar-la amb una línia base encara no establerta.`);
-    return { date: input.date, readiness, bioRecovery, acuteSrpe: acute, chronicWeeklySrpe: Math.round(chronic), ratio, level, factor, title, reasons, createdAt: Date.now(), hrSessions };
+    return { date: input.date, readiness, bioRecovery, acuteSrpe: acute, chronicWeeklySrpe: Math.round(chronic), ratio, level, factor, title, reasons, createdAt: Date.now(), hrSessions, usedTrimp };
   }
   global.FlameAdaptationEngine = Object.freeze({ evaluate, signal, version: 1 });
 })(window);

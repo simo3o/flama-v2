@@ -101,6 +101,21 @@
     return Math.max(0, Math.min(100, Math.round(ratio * 100)));
   }
 
+  // TRIMP de Banister modificat (Morton). FC máxima estimada per edat (Tanaka).
+  // Retorna null si falten dades essencials (durada, FC mitja, FC repòs).
+  function computeTrimp(durationMin, hrAverage, rhr, age) {
+    if (!Number.isFinite(durationMin) || durationMin <= 0) return null;
+    if (!Number.isFinite(hrAverage) || hrAverage <= 0) return null;
+    if (!Number.isFinite(rhr) || rhr <= 0) return null;
+    if (!Number.isFinite(age) || age <= 0 || age > 100) return null;
+    const maxHr = 208 - 0.7 * age; // Fórmula de Tanaka
+    if (maxHr <= rhr || hrAverage >= maxHr) return null;
+    const dHR = (hrAverage - rhr) / (maxHr - rhr);
+    if (dHR <= 0 || dHR >= 1) return null;
+    const trimp = durationMin * dHR * 0.64 * Math.exp(1.92 * dHR);
+    return Math.round(trimp * 10) / 10;
+  }
+
   function getDayData(daily, date) {
     const entry = daily?.[date] || {};
     return {
@@ -143,6 +158,7 @@
     computeRecoveryScore,
     computeStrain,
     computeSleepScore,
+    computeTrimp,
     getDayData,
     getWindowData,
     getSrpeForDate,
