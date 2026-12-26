@@ -1381,6 +1381,10 @@ button.recovery-status {
    BIOMETRICS DASHBOARD
    ========================================================= */
 
+.bio-section-card {
+  background: var(--md-sys-color-surface-container);
+}
+
 .bio-rings-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
