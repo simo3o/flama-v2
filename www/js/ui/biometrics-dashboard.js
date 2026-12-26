@@ -9,8 +9,8 @@ function bioSetRing(ringId, pct, color) {
   const ring = document.getElementById(ringId);
   if (!ring) return;
   const offset = BIO_RING_CIRCUMFERENCE * (1 - Math.max(0, Math.min(100, pct)) / 100);
-  ring.setAttribute('stroke-dashoffset', String(offset));
-  ring.setAttribute('stroke', color);
+  ring.style.strokeDashoffset = String(offset);
+  ring.style.stroke = color;
 }
 
 function bioRecoveryColor(score) {
