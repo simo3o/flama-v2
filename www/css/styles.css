@@ -463,6 +463,10 @@ label.btn:focus-within {
   width: 100%;
 }
 
+.settings-view .card > .btn-block + .btn-block {
+  margin-top: 8px;
+}
+
 .action-row {
   display: flex;
   gap: 8px;
