@@ -1,4 +1,4 @@
-const CACHE = 'flama-v15';
+const CACHE = 'flama-v16';
 const ASSETS = [
   './',
   './index.html',
@@ -17,10 +17,12 @@ const ASSETS = [
   './js/engine/metcons.js',
   './js/engine/workout.js',
   './js/engine/load.js',
+  './js/engine/biometrics.js',
   './js/ui/today.js',
   './js/ui/calendar.js',
   './js/ui/records.js',
   './js/ui/wellness.js',
+  './js/ui/biometrics-dashboard.js',
   './js/ui/load-view.js',
   './js/ui/settings.js',
   './js/ui/session.js',

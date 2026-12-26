@@ -34,10 +34,12 @@
   <script src="./js/engine/metcons.js" defer></script>
   <script src="./js/engine/workout.js" defer></script>
   <script src="./js/engine/load.js" defer></script>
+  <script src="./js/engine/biometrics.js" defer></script>
   <script src="./js/ui/today.js" defer></script>
   <script src="./js/ui/calendar.js" defer></script>
   <script src="./js/ui/records.js" defer></script>
   <script src="./js/ui/wellness.js" defer></script>
+  <script src="./js/ui/biometrics-dashboard.js" defer></script>
   <script src="./js/ui/load-view.js" defer></script>
   <script src="./js/ui/settings.js" defer></script>
   <script src="./js/ui/session.js" defer></script>
@@ -245,6 +247,119 @@
         </div>
         <button type="button" class="btn btn-tonal btn-sm" onclick="goToday()">Avui</button>
         <button type="button" class="icon-btn" onclick="changeDay(1)">›</button>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">📊 Analítica Biomètrica</div>
+            <div class="card-subtitle">Recuperació, esforç i son · dades de Health Connect</div>
+          </div>
+          <div class="bio-range-selector">
+            <button type="button" class="bio-range-btn" data-days="7">7D</button>
+            <button type="button" class="bio-range-btn active" data-days="14">14D</button>
+            <button type="button" class="bio-range-btn" data-days="30">30D</button>
+          </div>
+        </div>
+        <div id="biometricsDashboard">
+          <div class="bio-rings-grid">
+            <div class="bio-ring-card">
+              <div class="bio-ring-svg-wrap">
+                <svg class="bio-ring-svg" viewBox="0 0 100 100">
+                  <circle class="bio-ring-track" cx="50" cy="50" r="42" />
+                  <circle class="bio-ring-progress" id="bioRingRecovery" cx="50" cy="50" r="42" />
+                </svg>
+                <div class="bio-ring-label">
+                  <span class="bio-ring-value" id="bioValRecovery">--</span>
+                  <span class="bio-ring-unit">Recup</span>
+                </div>
+              </div>
+              <div class="bio-ring-info">
+                <div class="bio-ring-title">Recuperació</div>
+                <div class="bio-ring-status" id="bioStatusRecovery">--</div>
+                <div class="bio-ring-subs">
+                  <div class="bio-ring-sub">
+                    <span class="bio-ring-sub-label">VFC</span>
+                    <span class="bio-ring-sub-value" id="bioSubHrv">--</span>
+                  </div>
+                  <div class="bio-ring-sub">
+                    <span class="bio-ring-sub-label">FCR</span>
+                    <span class="bio-ring-sub-value" id="bioSubRhr">--</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="bio-ring-card">
+              <div class="bio-ring-svg-wrap">
+                <svg class="bio-ring-svg" viewBox="0 0 100 100">
+                  <circle class="bio-ring-track" cx="50" cy="50" r="42" />
+                  <circle class="bio-ring-progress" id="bioRingStrain" cx="50" cy="50" r="42" />
+                </svg>
+                <div class="bio-ring-label">
+                  <span class="bio-ring-value" id="bioValStrain">--</span>
+                  <span class="bio-ring-unit">Strain</span>
+                </div>
+              </div>
+              <div class="bio-ring-info">
+                <div class="bio-ring-title">Esforç / Strain</div>
+                <div class="bio-ring-status" id="bioStatusStrain">--</div>
+                <div class="bio-ring-subs">
+                  <div class="bio-ring-sub">
+                    <span class="bio-ring-sub-label">sRPE</span>
+                    <span class="bio-ring-sub-value" id="bioSubSrpe">--</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="bio-ring-card">
+              <div class="bio-ring-svg-wrap">
+                <svg class="bio-ring-svg" viewBox="0 0 100 100">
+                  <circle class="bio-ring-track" cx="50" cy="50" r="42" />
+                  <circle class="bio-ring-progress" id="bioRingSleep" cx="50" cy="50" r="42" />
+                </svg>
+                <div class="bio-ring-label">
+                  <span class="bio-ring-value" id="bioValSleep">--</span>
+                  <span class="bio-ring-unit">Son</span>
+                </div>
+              </div>
+              <div class="bio-ring-info">
+                <div class="bio-ring-title">Rendiment Son</div>
+                <div class="bio-ring-status" id="bioStatusSleep">--</div>
+                <div class="bio-ring-subs">
+                  <div class="bio-ring-sub">
+                    <span class="bio-ring-sub-label">Durada</span>
+                    <span class="bio-ring-sub-value" id="bioSubSleepDur">--</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="bio-coverage-row">
+            <span>Cobertura</span>
+            <div class="bio-coverage-bar"><div class="bio-coverage-fill" id="bioCoverageBar" style="width:0%"></div></div>
+            <span id="bioCoverage">--</span>
+          </div>
+          <div class="bio-charts-grid" style="margin-top:12px;">
+            <div class="bio-chart-card">
+              <div class="bio-chart-head">
+                <div>
+                  <div class="bio-chart-title">VFC · RMSSD</div>
+                  <div class="bio-chart-sub">Banda: rang base (<span id="bioHrvBase">--</span>)</div>
+                </div>
+                <span class="bio-chart-avg success" id="bioHrvAvg">Mitj: --</span>
+              </div>
+              <div id="bioHrvChart"></div>
+            </div>
+            <div class="bio-chart-card">
+              <div class="bio-chart-head">
+                <div>
+                  <div class="bio-chart-title">FC en Repòs</div>
+                  <div class="bio-chart-sub">Línia base: <span id="bioRhrBase">--</span></div>
+                </div>
+              </div>
+              <div id="bioRhrChart"></div>
+            </div>
+          </div>
+        </div>
       </div>
       <div class="card">
         <div class="card-header"><div><div class="card-title">💚 Com et trobes avui?</div><div class="card-subtitle">Fes el control al matí, abans d'entrenar. Flama utilitzarà aquestes dades per ajustar la sessió del dia.</div></div></div>
