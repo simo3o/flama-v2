@@ -23,6 +23,7 @@ function toggleSessionComplete() {
   if (appState.adaptation.enabled) runAdaptation(selectedDate);
   saveState();
   renderToday();
+  if (document.getElementById('view-wellness')?.classList.contains('active') && typeof renderBiometricsDashboard === 'function') renderBiometricsDashboard(selectedDate);
   if (document.getElementById('view-volume')?.classList.contains('active') || document.getElementById('view-wellness')?.classList.contains('active')) { renderVolume(); const label=document.getElementById('wellnessDateLabel'); if(label) label.textContent=`Benestar · ${formatDateCatalan(selectedDate)}`; }
   showToast(log.completed ? `Sessió completada ✓ (${log.volumeKg} kg)` : 'Sessió desmarcada');
 }

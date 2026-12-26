@@ -128,6 +128,7 @@ function setRpe(val) {
   if (appState.adaptation.enabled) runAdaptation(selectedDate);
   saveState();
   renderToday();
+  if (document.getElementById('view-wellness')?.classList.contains('active') && typeof renderBiometricsDashboard === 'function') renderBiometricsDashboard(selectedDate);
   updateSessionRpeDisplay(n);
   const note = document.getElementById('sessionLoadNote');
   if (note) note.textContent = log.durationMin ? `Càrrega interna: ${log.durationMin * n} UA (min × RPE)` : 'Introdueix la duració per calcular la càrrega interna.';
@@ -152,6 +153,7 @@ function saveSessionMetrics() {
   if (appState.adaptation.enabled) runAdaptation(selectedDate);
   saveState();
   renderToday();
+  if (document.getElementById('view-wellness')?.classList.contains('active') && typeof renderBiometricsDashboard === 'function') renderBiometricsDashboard(selectedDate);
   const note = document.getElementById('sessionLoadNote');
   if (note) note.textContent = log.durationMin && log.sessionRpe ? `Càrrega interna: ${log.durationMin * log.sessionRpe} UA (min × RPE)` : 'Introdueix duració i RPE per calcular la càrrega interna.';
 }
