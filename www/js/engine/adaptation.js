@@ -29,6 +29,17 @@
     if (Number.isFinite(Number(w.energy))) add((Number(w.energy) - 1) / 4 * 100, 0.20);
     if (Number.isFinite(Number(w.soreness))) add((5 - Number(w.soreness)) / 4 * 100, 0.15);
     if (Number.isFinite(Number(w.stress))) add((5 - Number(w.stress)) / 4 * 100, 0.15);
+    // Recovery Score biomètric (VFC + FCR + Son des de Health Connect)
+    let bioRecovery = null;
+    if (global.FlameBiometricsEngine && input.daily) {
+      const baselines = global.FlameBiometricsEngine.computeBaselines(input.daily, input.date);
+      const dayData = global.FlameBiometricsEngine.getDayData(input.daily, input.date);
+      const bio = global.FlameBiometricsEngine.computeRecoveryScore(dayData, baselines);
+      if (bio.ready && bio.score !== null) {
+        bioRecovery = bio.score;
+        add(bio.score, 0.35);
+      }
+    }
     const totalWeight = components.reduce((sum, c) => sum + c.weight, 0);
     const readiness = totalWeight ? Math.round(components.reduce((sum, c) => sum + c.value * c.weight, 0) / totalWeight) : null;
     const acute = Number(input.acuteSrpe) || 0;
@@ -59,9 +70,10 @@
       const next = major ? 0.85 : 0.95;
       if (next < factor) { factor = next; level = major ? 'major' : 'minor'; title = 'Reduir càrrega: VFC i FC en repòs fora del normal'; }
     }
+    if (bioRecovery !== null) reasons.push(`Recovery Score biomètric: ${bioRecovery}/100 (VFC + FCR + Son)`);
     const hrSessions = Number(input.hrSessions) || 0;
     if (hrSessions) reasons.push(`FC disponible en ${hrSessions} sessió(ns); es mostra com a context, sense comparar-la amb una línia base encara no establerta.`);
-    return { date: input.date, readiness, acuteSrpe: acute, chronicWeeklySrpe: Math.round(chronic), ratio, level, factor, title, reasons, createdAt: Date.now(), hrSessions };
+    return { date: input.date, readiness, bioRecovery, acuteSrpe: acute, chronicWeeklySrpe: Math.round(chronic), ratio, level, factor, title, reasons, createdAt: Date.now(), hrSessions };
   }
   global.FlameAdaptationEngine = Object.freeze({ evaluate, signal, version: 1 });
 })(window);
