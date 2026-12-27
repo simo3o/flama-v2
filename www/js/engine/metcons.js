@@ -1,19 +1,29 @@
 /* =========================================================
    METCON BUILDER
    ========================================================= */
-function pickMetconType(ctx, seed) {
+function pickMetconType(ctx, seed = 0) {
   const ws = ctx.weekScheme;
   if (ws.phase === 'deload') return 'short';
   if (ws.phase === 'test') return 'benchmark';
   const bias = ctx.cycleProfile.metconBias || ['medium','short','long'];
-  return bias[(ctx.weekInCycle - 1) % bias.length];
+  const offset = Number.isFinite(Number(seed)) ? Math.abs(Math.trunc(Number(seed))) % bias.length : 0;
+  return bias[(ctx.weekInCycle - 1 + offset) % bias.length];
+}
+function adaptMetconType(ctx, type) {
+  const recovery = getRecoveryFactor(ctx);
+  if (recovery < 0.85 && ['long', 'medium', 'strength-endurance', 'sprint'].includes(type)) return 'short';
+  if (recovery < 0.95 && (type === 'long' || type === 'sprint')) return 'medium';
+  return type;
 }
 function scaleMetcon(ctx, template) {
   const ws = ctx.weekScheme;
   const durFactor = ws.metconDur / 8;
+  const recovery = getRecoveryFactor(ctx);
+  const volumeFactor = Number(ctx.volumeFactor) || 1;
   const loadFactor = 0.52 + (ws.pct - 72) * 0.003;
-  const restSec = Math.max(45, Math.round((template.baseRest || 120) - (ctx.weekInCycle - 1) * 8));
-  return { duration: Math.round((template.baseDur || 8) * durFactor * ctx.volumeFactor), loadFactor, restSec };
+  const restSec = Math.max(45, Math.round((template.baseRest || 120) - (ctx.weekInCycle - 1) * 8 + (1 - recovery) * 120));
+  const duration = Math.max(4, Math.round((template.baseDur || 8) * durFactor * volumeFactor * recovery));
+  return { duration, loadFactor, restSec };
 }
 function getMetconForType(type, seed, ctx, refs) {
   const { lightBarKg, medBarKg, dlMetconKg, dbSingleKg, dbPairKg, pcKg, runTarget } = refs;
@@ -24,15 +34,18 @@ function getMetconForType(type, seed, ctx, refs) {
     ],
     short: [
       { baseDur: 8, baseRest: 180, title: 'AMRAP Curt', body: (d) => `AMRAP ${d} min:\n• 8 Thrusters (${lightBarKg} kg)\n• 10 Burpee Box Jump Overs` },
-      { baseDur: 10, baseRest: 180, title: '5 Rondes per temps', body: (d, l) => `5 Rondes:\n• 6 Power Cleans (${round25(pcKg*l)} kg)\n• 9 T2B\n• 12 Bar Facing Burpees` }
+      { baseDur: 10, baseRest: 180, title: '5 Rondes per temps', body: (d, l) => `5 Rondes:\n• 6 Power Cleans (${round25(pcKg*l)} kg)\n• 9 T2B\n• 12 Bar Facing Burpees` },
+      { baseDur: 8, baseRest: 120, title: 'EMOM Rotatiu', body: (d) => `EMOM ${d} min:\n• 10 cal Rem\n• 10 Burpees\n• 10 Air Squats` }
     ],
     medium: [
       { baseDur: 14, baseRest: 120, title: '5 RFT', body: () => `5 Rondes:\n• 4 Bar Muscle-Ups (o 6 C2B)\n• 8 DB Box Step Overs (2x${dbSingleKg} kg)\n• 12 Hang Power Snatch (${round25(lightBarKg*0.8)} kg)` },
-      { baseDur: 14, baseRest: 90, title: 'AMRAP Densitat Mixta', body: (d) => `AMRAP ${d} min:\n• 7 Hang Power Cleans (${lightBarKg} kg)\n• 7 Front Squats (${lightBarKg} kg)\n• 7 Shoulder-to-Overhead (${lightBarKg} kg)\n• 42 Double Unders` }
+      { baseDur: 14, baseRest: 90, title: 'AMRAP Densitat Mixta', body: (d) => `AMRAP ${d} min:\n• 7 Hang Power Cleans (${lightBarKg} kg)\n• 7 Front Squats (${lightBarKg} kg)\n• 7 Shoulder-to-Overhead (${lightBarKg} kg)\n• 42 Double Unders` },
+      { baseDur: 12, baseRest: 90, title: 'Run + Gymnastics', body: (d) => `AMRAP ${d} min:\n• 400m Carrera\n• 15 KB Swings (24 kg)\n• 10 HSPU` }
     ],
     long: [
       { baseDur: 25, baseRest: 60, title: 'Chipper Llarg', body: () => `Per temps:\n• 60/45 cal Rem\n• 50 Wall Balls (9 kg)\n• 40 T2B\n• 30 Power Cleans (${medBarKg} kg)\n• 20 Push Jerk (${medBarKg} kg)\n• 60 cal Rem` },
-      { baseDur: 30, baseRest: 60, title: 'AMRAP Llarg', body: (d) => `AMRAP ${d} min:\n• 500m Carrera\n• 15 Wall Balls\n• 12 Pull-Ups\n• 10 DB Snatch (${dbSingleKg} kg)` }
+      { baseDur: 30, baseRest: 60, title: 'AMRAP Llarg', body: (d) => `AMRAP ${d} min:\n• 500m Carrera\n• 15 Wall Balls\n• 12 Pull-Ups\n• 10 DB Snatch (${dbSingleKg} kg)` },
+      { baseDur: 30, baseRest: 60, title: 'Long Chipper', body: () => `Per temps:\n• 1.6km Carrera\n• 400m DB Farmer Carry\n• 15 Devil Presses\n• 1.6km Carrera` }
     ],
     'strength-endurance': [
       { baseDur: 20, baseRest: 60, title: 'Força-Resistència', body: () => `20 min EMOM (alternant):\n• A: 5 Deadlifts (${dlMetconKg} kg) + 10 Wall Balls\n• B: 5 Power Cleans (${medBarKg} kg) + 10 Pull-Ups` },

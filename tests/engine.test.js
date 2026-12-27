@@ -16,7 +16,7 @@ function load() {
   return code => vm.runInContext(code, ctx);
 }
 
-function buildFuncionalBlocks(run, ymd, cycleNum, slotInSix, accessoryPool) {
+function buildFuncionalBlocks(run, ymd, cycleNum, slotInSix, accessoryPool, overrides = {}) {
   run('invalidateCaches()');
   const cycleProfile = run(`CYCLE_PROFILES[${cycleNum}]`);
   cycleProfile.accessoryPool = accessoryPool;
@@ -30,7 +30,9 @@ function buildFuncionalBlocks(run, ymd, cycleNum, slotInSix, accessoryPool) {
     cycleProfile,
     weekScheme: run('WEEK_SCHEME[0]'),
     volumeFactor: 1,
-    isTestWeek: false
+    isTestWeek: false,
+    sessionSeed: 0,
+    ...overrides
   };
   const shift = { type: 'train', blockInPair: 0, guardBlockIndex: 0 };
   return run(`buildWorkoutBlocks('${ymd}', 'funcional', ${JSON.stringify(shift)}, ${JSON.stringify(ctx)})`);
@@ -84,13 +86,81 @@ test('Funcional genera una sola línia DB Bench Press amb unitats', () => {
   assert.ok(lines.every(line => !/: \d+$/.test(line)), block.desc);
 });
 
-test('Funcional no duplica Barbell Row ni accessoris combinats', () => {
+test('Funcional segueix els cinc dies principals i afegeix Z2', () => {
   const run = load();
-  const blocks = buildFuncionalBlocks(run, '2027-04-02', 3, 1, ['Pallof Press']);
-  const main = blocks.find(b => b.tag.includes('Força Tracció'));
-  const accessories = blocks.find(b => b.tag === 'Accessoris de Tracció');
-  assert.strictEqual(main.title, 'Barbell Row');
-  assert.strictEqual((main.desc.match(/Barbell Row/g) || []).length, 1);
-  assert.strictEqual((accessories.desc.match(/Pallof Press/g) || []).length, 1);
-  assert.match(accessories.desc, /Pallof Press: 3x10-12 reps/);
+  const day1 = buildFuncionalBlocks(run, '2027-04-01', 1, 1, ['Pallof Press']);
+  assert.ok(day1.some(b => b.tag.includes('Weightlifting')));
+  assert.ok(day1.some(b => b.tag === 'Weightlifting Drill'));
+  assert.ok(day1.some(b => b.tag.startsWith('Metcon')));
+
+  const day2Cycle1 = buildFuncionalBlocks(run, '2027-04-02', 1, 2, ['Pallof Press']);
+  assert.ok(!day2Cycle1.some(b => b.tag.includes('Metcon')));
+  const day2Cycle2 = buildFuncionalBlocks(run, '2027-04-03', 2, 2, ['Pallof Press']);
+  assert.ok(day2Cycle2.some(b => b.tag === 'Metcon · Strength + Metcon'));
+
+  const day3Cycle1 = buildFuncionalBlocks(run, '2027-04-04', 1, 3, ['Pallof Press']);
+  assert.ok(day3Cycle1.some(b => b.tag.startsWith('Metcon')));
+  const day3Cycle2 = buildFuncionalBlocks(run, '2027-04-05', 2, 3, ['Pallof Press']);
+  assert.ok(day3Cycle2.some(b => b.tag === 'Dia 3 · Engine'));
+  assert.ok(day3Cycle2.some(b => b.tag === 'Accessoris KB/DB'));
+
+  const day4 = buildFuncionalBlocks(run, '2027-04-06', 1, 4, ['Pallof Press']);
+  assert.ok(day4.some(b => b.tag.startsWith('Metcon')));
+  const day5 = buildFuncionalBlocks(run, '2027-04-07', 1, 5, ['Pallof Press']);
+  assert.ok(day5.some(b => b.tag.startsWith('Metcon')));
+  assert.ok(day5.some(b => b.tag === 'Gimnàstics Progressius'));
+  assert.ok(day5.some(b => b.title === 'Z2 · Recuperació activa'));
+});
+
+test('el generador varia entre sessions i manté el determinisme', () => {
+  const run = load();
+  const build = seed => buildFuncionalBlocks(run, '2027-04-01', 2, 1, ['Pallof Press'], { sessionSeed: seed });
+  const first = build(11);
+  assert.strictEqual(JSON.stringify(first), JSON.stringify(build(11)));
+  const variants = [11, 12, 13, 14, 15].map(seed => JSON.stringify(build(seed)));
+  assert.ok(new Set(variants).size > 1);
+});
+
+test('el generador respon al macrocicle, als percentatges i a la recuperació', () => {
+  const run = load();
+  const normal = buildFuncionalBlocks(run, '2027-04-01', 2, 2, ['Pallof Press'], { sessionSeed: 4 });
+  const higherPct = buildFuncionalBlocks(run, '2027-04-01', 2, 2, ['Pallof Press'], { sessionSeed: 4, intensityPct: 90 });
+  const normalMain = normal.find(b => b.tag.startsWith('Dia 2'));
+  const higherMain = higherPct.find(b => b.tag.startsWith('Dia 2'));
+  assert.notStrictEqual(normalMain.title, higherMain.title);
+
+  const fatigued = buildFuncionalBlocks(run, '2027-04-01', 2, 2, ['Pallof Press'], { sessionSeed: 4, readiness: 0.75, rpeFactor: 0.95, recoveryFactor: 0.85 });
+  assert.strictEqual(fatigued.find(b => b.tag.startsWith('Dia 2')).load, '4x3');
+
+  const normalMetcon = buildFuncionalBlocks(run, '2027-04-01', 1, 3, ['Pallof Press'], { sessionSeed: 4 });
+  const fatiguedMetcon = buildFuncionalBlocks(run, '2027-04-01', 1, 3, ['Pallof Press'], { sessionSeed: 4, readiness: 0.75, rpeFactor: 0.95, recoveryFactor: 0.85 });
+  const normalBlock = normalMetcon.find(b => b.tag.startsWith('Metcon'));
+  const fatiguedBlock = fatiguedMetcon.find(b => b.tag.startsWith('Metcon'));
+  assert.ok(fatiguedBlock.tag.includes('adaptat'));
+  assert.notStrictEqual(normalBlock.load, fatiguedBlock.load);
+});
+
+test('els torns assignen els cinc dies principals de forma sequencial', () => {
+  const run = load();
+  run(`appState.profile.programStart = '2026-01-01'; appState.shiftHistory = [{ effectiveDate: '2026-01-01', pattern: '1-3' }]; invalidateCaches()`);
+  const slots = run(`JSON.stringify(['2026-01-03', '2026-01-04', '2026-01-07', '2026-01-08', '2026-01-11', '2026-01-12'].map(d => getProgramContext(d).slotInSix))`);
+  assert.strictEqual(slots, '[1,2,3,4,5,1]');
+  assert.strictEqual(run(`getProgramContext('2026-01-02').slotInSix`), 0);
+  assert.strictEqual(run(`getProgramContext('2026-01-08').weekIndex`), 1);
+});
+
+test('les cadències personalitzades no perden dies d’entrenament', () => {
+  const run = load();
+  run(`appState.profile.programStart = '2026-01-01'; appState.shiftHistory = [{ effectiveDate: '2026-01-01', pattern: '1-7' }]; invalidateCaches()`);
+  const slots = run(`JSON.stringify(['2026-01-03', '2026-01-04', '2026-01-05', '2026-01-06', '2026-01-07', '2026-01-08'].map(d => getProgramContext(d).slotInSix))`);
+  assert.strictEqual(slots, '[1,2,3,4,5,1]');
+});
+
+test('la recuperació post-guàrdia manté Z2 monoestructural', () => {
+  const run = load();
+  run(`appState.profile.programStart = '2026-01-01'; appState.shiftHistory = [{ effectiveDate: '2026-01-01', pattern: '1-3' }]; invalidateCaches()`);
+  const blocks = run(`buildWorkoutBlocks('2026-01-02', 'funcional', getShiftInfo('2026-01-02'), getProgramContext('2026-01-02'))`);
+  const z2 = blocks.find(b => b.tag.includes('Aeròbica') || b.tag.includes('Aeròbic'));
+  assert.ok(z2.title.startsWith('Z2 Monoestructural'));
+  assert.ok(!z2.title.includes('Z4'));
 });
