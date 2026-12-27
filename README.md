@@ -17,7 +17,7 @@ No és un "workout of the day" aleatori. És un **motor de programació** basat 
 
 - **5 cicles diferenciats** (base estructural, motor aeròbic, llindar lactàtic, potència, pic i consolidació)
 - **Progressió ondulant** amb deloads programats i tests periòdics
-- **Estructura de 6 dies adaptada als torns** (5 dies principals + Z2/recuperació), basada en la programació Wodproof
+- **Generador variable inspirat en Wodproof**, adaptat als torns (5 dies principals + Z2/recuperació)
 - **Adaptació a guàrdies 24h** amb cadència lliure i overrides per data
 - **Zona 2 progressiva** al llarg de l'any
 - **Prehabilitació diària** per prevenir lesions
@@ -32,7 +32,7 @@ No és un "workout of the day" aleatori. És un **motor de programació** basat 
 
 - **Cadència de guàrdies configurable**: des de `1-3` (clàssic) fins a `2-3`, `3-2`, `1-7`, el que necessitis. També pots definir regles amb data efectiva (canvis de torn, vacances).
 - **Overrides dia a dia**: marca un dia concret com a guàrdia, post-guàrdia, descans o entrenament sense tocar la cadència base.
-- **Determinista**: la mateixa data sempre genera la mateixa sessió. Refrescar la pàgina no canvia res.
+- **Generador variable i deterministic**: cada sessió combina blocs segons la data, el macrocicle i la recuperació; amb el mateix estat, la mateixa data sempre genera la mateixa sessió.
 - **Adaptació contínua**:
   - Readiness factor: -5% per guàrdia dura (8 dies), -10% per sessió no completada (7 dies), mínim 0.75
   - RPE auto-regulació: >8.5 → -5% càrrega, >8.0 → -3%, <6.0 → +5%

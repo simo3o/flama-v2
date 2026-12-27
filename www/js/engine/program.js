@@ -21,24 +21,35 @@ function getTrainingOrdinal(ymd) {
   _trainingOrdinalCache.set(cacheKey, ordinal);
   return ordinal;
 }
+function getRecoveryFactor(ctx) {
+  const readiness = Number(ctx.readiness) || 1;
+  const rpeFactor = Number(ctx.rpeFactor) || 1;
+  const recoveryFactor = Number(ctx.recoveryFactor) || 1;
+  return Math.max(0.75, Math.min(1.05, readiness * rpeFactor * recoveryFactor));
+}
 function getProgramContext(ymd) {
   if (_ctxCache.has(ymd)) return _ctxCache.get(ymd);
   const shift = getShiftInfo(ymd);
   const weekIndex = Math.max(0, Math.floor(diffDaysYMD(getProgramStartDate(ymd), ymd) / 7));
   let slotInSix = null;
   let slotInBlock = null;
+  let sessionSeed = shift.guardBlockIndex;
   if (shift.type === 'post') {
     slotInSix = 0;
     slotInBlock = 0;
   } else if (shift.type === 'train') {
-    slotInSix = (getTrainingOrdinal(ymd) % 5) + 1;
+    sessionSeed = getTrainingOrdinal(ymd);
+    slotInSix = (sessionSeed % 5) + 1;
     slotInBlock = slotInSix;
   }
   if (shift.type === 'train') {
     const pending = Object.entries(appState.adjustments)
       .filter(([d,a]) => a.strategy === 'cascade' && !a.resolved && a.pendingSlot !== null && d <= ymd)
       .sort(([d1],[d2]) => d1.localeCompare(d2))[0];
-    if (pending) slotInSix = pending[1].pendingSlot;
+    if (pending) {
+      slotInSix = pending[1].pendingSlot;
+      sessionSeed = Number(pending[1].created) || sessionSeed;
+    }
   }
   const macroPass = Math.floor(weekIndex / 60) + 1;
   const weekInMacro = weekIndex % 60;
@@ -59,7 +70,7 @@ function getProgramContext(ymd) {
   const volumeFactor = ws.vol * ageFactor;
   const isTestWeek = [6, 12, 24, 36, 48, 60].includes(weekInMacro + 1);
   const phaseLabel = ws.phase === 'deload' ? `Setmana ${weekInCycle}/12 (Descàrrega)` : ws.phase === 'test' ? `Setmana ${weekInCycle}/12 (Test)` : `Setmana ${weekInCycle}/12`;
-  const result = { cycleNum, weekInCycle, weekIndex, weekInMacro, macroPass, slotInSix, slotInBlock, guardBlockIndex: shift.guardBlockIndex, blockInPair: shift.blockInPair, cycleProfile, cycleName: cycleProfile.name, weekScheme: ws, phaseType: ws.phase, phaseLabel, intensityPct: Math.min(95, Math.max(50, intensityPct)), readiness, rpeFactor, ageFactor, volumeFactor, softReturn, isTestWeek, macroBonus, totalSessions };
+  const result = { cycleNum, weekInCycle, weekIndex, weekInMacro, macroPass, slotInSix, slotInBlock, guardBlockIndex: shift.guardBlockIndex, blockInPair: shift.blockInPair, cycleProfile, cycleName: cycleProfile.name, weekScheme: ws, phaseType: ws.phase, phaseLabel, intensityPct: Math.min(95, Math.max(50, intensityPct)), readiness, rpeFactor, ageFactor, volumeFactor, softReturn, isTestWeek, macroBonus, totalSessions, recoveryFactor, sessionSeed };
   _ctxCache.set(ymd, result);
   return result;
 }

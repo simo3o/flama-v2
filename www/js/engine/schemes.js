@@ -20,12 +20,14 @@ function getStrengthScheme(ctx) {
     5: [{ reps: '5x2', pct: ws.pct+4, rest: '180s', note: 'Pic neural' }, { reps: '3x3', pct: ws.pct+3, rest: '150s', note: 'Manteniment de força' }, { reps: '2x4 · 2x2', pct: ws.pct+3, rest: '150s', note: 'Ajust fi' }]
   };
   const chosen = (schemes[ctx.cycleNum] || schemes[1])[weekMod];
+  if (getRecoveryFactor(ctx) < 0.85) return { reps: '4x3', pct: Math.min(94, Math.round(chosen.pct * cyc.strFactor * 0.9)), rest: '180s', note: 'Volum reduït per recuperació' };
   return { reps: chosen.reps, pct: Math.min(94, Math.round(chosen.pct * cyc.strFactor)), rest: chosen.rest, note: chosen.note };
 }
 function getOlyScheme(ctx, track) {
   const cyc = ctx.cycleProfile, ws = ctx.weekScheme;
   if (ws.phase === 'deload') return { format: 'E75S 10 min · 8x2 @ 62-68%', note: 'Sense touch & go' };
   if (ws.phase === 'test') return { format: '15-20 min · Build to 1RM', note: 'Intents individuals' };
+  if (getRecoveryFactor(ctx) < 0.85) return { format: 'EMOM 8 min · 3 reps @ 65-75%', note: 'Volum reduït per recuperació' };
   if (track === 'hybrid') return { format: 'EMOM 10 min · 3 reps @ 70-78%', note: 'Moviments senzills' };
   const weekMod = ctx.weekInCycle % 3;
   const schemes = {
@@ -45,7 +47,8 @@ function getOlyScheme(ctx, track) {
 function getZone2Block(seed, track, isPostHard, ctx, recoveryOnly = false) {
   const cyc = ctx ? ctx.cycleProfile : CYCLE_PROFILES[1];
   const ws = ctx ? ctx.weekScheme : WEEK_SCHEME[0];
-  const mins = Math.max(20, Math.round((cyc.z2MinBase || 45) * ws.z2Factor));
+  const recovery = recoveryOnly && ctx ? getRecoveryFactor(ctx) : 1;
+  const mins = Math.max(20, Math.round((cyc.z2MinBase || 45) * ws.z2Factor * recovery));
   if (isPostHard) return { tag: 'Zona 2 · Recuperació (<4h son)', load: '25-30 min · Z1-Z2', title: 'Descàrrega Aeròbica + Mobilitat', desc: '• 25-30 min ergòmetre o caminada.\n• 10 min mobilitat articular.', volumeKg: 0 };
   const phase = cyc.z2Phase;
   const zoneLabel = recoveryOnly ? 'Z2 (65-72%)' : phase === 'threshold' ? 'Z2 Alta / Z3 (72-78%)' : phase === 'power' ? 'Z2 (68-74%)' : 'Z2 (65-72%)';

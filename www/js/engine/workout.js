@@ -25,18 +25,26 @@ function formatAccessoryLines(items) {
   }).map(item => `• ${item.name}: ${item.prescription}${item.load ? ` (${item.load})` : ''}`).join('\n');
 }
 function makeMetconBlock(type, seed, ctx, refs, tag) {
-  const tpl = getMetconForType(type, seed, ctx, refs);
+  const actualType = adaptMetconType(ctx, type);
+  const tpl = getMetconForType(actualType, seed, ctx, refs);
   const scaled = scaleMetcon(ctx, tpl);
+  const baseTag = tag || `Metcon · ${type}`;
   return {
-    tag: tag || `Metcon · ${type}`,
+    tag: actualType === type ? baseTag : `${baseTag} · adaptat ${actualType}`,
     load: `${scaled.duration} min · desc ${scaled.restSec}s`,
     title: tpl.title,
     desc: tpl.body(scaled.duration, scaled.loadFactor),
     benchmarkId: tpl.benchmarkId,
     benchmarkUnit: tpl.benchmarkUnit,
     blockClass: tpl.benchmarkId ? 'block-benchmark' : undefined,
-    volumeKg: metconVolume(type, scaled.duration)
+    volumeKg: metconVolume(actualType, scaled.duration)
   };
+}
+function getSessionMetconType(ctx, slot, seed) {
+  if (slot === 4) return 'short';
+  if (slot === 3 && ctx.cycleNum === 1) return 'long';
+  const type = pickMetconType(ctx, seed);
+  return type === 'benchmark' ? 'long' : type;
 }
 function getOlyDrillBlock(ctx, seed, olyName = ctx.cycleProfile.primaryOly) {
   const snatch = accessoryKey(olyName).includes('snatch');
@@ -117,7 +125,7 @@ function buildWorkoutBlocks(ymd, track, shift, ctx) {
   const olyScheme = getOlyScheme(ctx, track);
   const requestedSlot = ctx.slotInSix;
   const slot = [1, 2, 3, 4, 5].includes(requestedSlot) ? requestedSlot : 1;
-  const baseSeed = hashSeed(ctx.weekIndex, slot, ctx.cycleNum, ctx.macroPass);
+  const baseSeed = hashSeed(ctx.weekIndex, slot, ctx.cycleNum, ctx.macroPass, ctx.sessionSeed ?? shift.guardBlockIndex);
   const refs = { lightBarKg, medBarKg, dlMetconKg, dbSingleKg, dbPairKg, pcKg, runTarget: getRunTargetText(ctx, 'Carrera') };
 
   if (ctx.isTestWeek) {
@@ -126,7 +134,7 @@ function buildWorkoutBlocks(ymd, track, shift, ctx) {
   }
 
   if (slot === 1) {
-    const olyName = cyc.primaryOly;
+    const olyName = pickFrom([...new Set([cyc.primaryOly, cyc.secondaryOly])], baseSeed + 10);
     const olyRef = olyName === 'Snatch' || olyName === 'Power Snatch' ? snKg : olyName === 'Clean & Jerk' ? cjKg : pcKg;
     const main = {
       tag: `Dia 1 · Weightlifting (${effPct}%)`,
@@ -135,15 +143,18 @@ function buildWorkoutBlocks(ymd, track, shift, ctx) {
       desc: `• ${olyName}: ${olyScheme.format} (~${olyRef} kg).\n• Nota: ${olyScheme.note}`,
       volumeKg: olyVolume(olyScheme.format, olyRef)
     };
-    result = [main, getOlyDrillBlock(ctx, baseSeed + 1), makeMetconBlock('long', baseSeed + 2, ctx, refs, 'Metcon · Long'), getPrehabBlock(ctx, baseSeed + 3)];
+    result = [main, getOlyDrillBlock(ctx, baseSeed + 1, olyName), makeMetconBlock(getSessionMetconType(ctx, slot, baseSeed + 2), baseSeed + 2, ctx, refs), getPrehabBlock(ctx, baseSeed + 3)];
     cacheBlocks(cacheKey, result);
     return result;
   }
 
   if (slot === 2) {
-    const squatName = track === 'hybrid' ? `${cyc.primarySquat} o Goblet/DB Squat` : cyc.primarySquat;
-    const squatRef = cyc.primarySquat === 'Front Squat' ? fsqKg : sqKg;
-    const pressName = cyc.primaryPush === 'Push Press' ? 'Push Press' : cyc.primaryPush === 'Push Jerk' ? 'Push Jerk' : (ctx.cycleNum >= 2 && ctx.weekInCycle % 2 === 1) ? 'Push Press' : 'Shoulder Press';
+    const squatOptions = [...new Set([cyc.primarySquat, cyc.primarySquat === 'Front Squat' ? 'Back Squat' : 'Front Squat'])];
+    const squatBaseName = pickFrom(squatOptions, baseSeed + 10);
+    const squatName = track === 'hybrid' ? `${squatBaseName} o Goblet/DB Squat` : squatBaseName;
+    const squatRef = squatBaseName === 'Front Squat' ? fsqKg : sqKg;
+    const pressOptions = [...new Set(ctx.cycleNum >= 2 ? [cyc.primaryPush, 'Push Press', 'Shoulder Press'] : [cyc.primaryPush, 'Shoulder Press'])];
+    const pressName = pickFrom(pressOptions, baseSeed + 11);
     const pressRef = pressName === 'Push Press' ? round25(spKg*1.15) : pressName === 'Push Jerk' ? round25(spKg*1.20) : spKg;
     const accChoice = pickFrom(cyc.accessoryPool, baseSeed + 1);
     const mainVol = strengthVolume(strScheme.reps, squatRef) + strengthVolume(strScheme.reps, pressRef);
@@ -168,18 +179,22 @@ function buildWorkoutBlocks(ymd, track, shift, ctx) {
 
   if (slot === 3) {
     if (ctx.cycleNum === 1) {
-      result = [makeMetconBlock('long', baseSeed + 3, ctx, refs, 'Metcon · Long'), getPrehabBlock(ctx, baseSeed + 4)];
+      result = [makeMetconBlock(getSessionMetconType(ctx, slot, baseSeed + 3), baseSeed + 3, ctx, refs), getPrehabBlock(ctx, baseSeed + 4)];
       cacheBlocks(cacheKey, result);
       return result;
     }
     const durFactor = ws.metconDur / 8;
+    const recovery = getRecoveryFactor(ctx);
+    const engineMinutes = Math.max(12, Math.round(25 * durFactor * recovery));
+    const fastRounds = recovery < 0.9 ? 2 : 4;
+    const engineMode = pickFrom(['Carrera', 'Rem', 'BikeErg'], baseSeed + 8);
     const accChoice = pickFrom(cyc.accessoryPool, baseSeed + 3);
     const engineBlock = {
       tag: 'Dia 3 · Engine',
-      load: `${Math.max(15, Math.round(25*durFactor))} min · Llindar`,
+      load: `${engineMinutes} min · Llindar`,
       title: 'Intervals d\'Engine',
-      desc: `• 4x (2min ràpid/2min suau) ${getRunTargetText(ctx, 'Carrera o Rem')}.\n• 3x (5min a 80-85% / 90s desc).`,
-      volumeKg: metconVolume('medium', 25)
+      desc: `• ${fastRounds}x (2min ràpid/2min suau) ${getRunTargetText(ctx, engineMode)}.\n• 3x (5min a 80-85% / 90s desc).`,
+      volumeKg: metconVolume('medium', engineMinutes)
     };
     const accessoryBlock = {
       tag: 'Accessoris KB/DB',
@@ -199,10 +214,9 @@ function buildWorkoutBlocks(ymd, track, shift, ctx) {
 
   if (slot === 4) {
     const dlReps = ws.phase === 'deload' ? '4x4 @ 65%' : ws.phase === 'test' ? 'Build to 1RM (15m)' : strScheme.reps;
-    const useCJ = ctx.cycleNum === 1 || ctx.cycleNum === 4 || ctx.cycleNum === 5;
-    const olyName = useCJ ? cyc.secondaryOly : cyc.primaryOly;
+    const olyName = pickFrom([...new Set([cyc.primaryOly, cyc.secondaryOly])], baseSeed + 10);
     const olyRef = olyName === 'Snatch' || olyName === 'Power Snatch' ? snKg : olyName === 'Clean & Jerk' ? cjKg : pcKg;
-    const metcon = makeMetconBlock('short', baseSeed + 4, ctx, refs, 'Metcon · Short');
+    const metcon = makeMetconBlock(getSessionMetconType(ctx, slot, baseSeed + 4), baseSeed + 4, ctx, refs);
     const dlVol = strengthVolume(dlReps, dlKg);
     if (track === 'hybrid') {
       result = [
@@ -224,7 +238,7 @@ function buildWorkoutBlocks(ymd, track, shift, ctx) {
     return result;
   }
 
-  const metcon = makeMetconBlock('long', baseSeed + 5, ctx, refs, 'Metcon · Long');
+  const metcon = makeMetconBlock(getSessionMetconType(ctx, slot, baseSeed + 5), baseSeed + 5, ctx, refs);
   const gymProgressions = {
     1: `• Strict Weighted Pull-Ups: 4x5 (~${wpuKg} kg)\n• Strict Ring Dips: 4x5\n• Tempo Push-Ups: 4x8-10\n• Hollow Hold: 4x30s`,
     2: `• Strict Weighted Pull-Ups: 4x5 (~${wpuKg} kg)\n• Strict Ring Dips: 4x5\n• L-Sit: 4x20s\n• Handstand Hold: 4x30s`,
