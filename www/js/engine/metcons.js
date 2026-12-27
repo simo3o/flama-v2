@@ -61,6 +61,38 @@ function getMetconForType(type, seed, ctx, refs) {
   return pickFrom(pools[type] || pools.medium, seed);
 }
 
+function getHybridMetconForType(type, seed, refs) {
+  const { dbSingleKg, dlMetconKg } = refs;
+  const pools = {
+    sprint: [
+      { baseDur: 2, baseRest: 180, title: '4x Sprint Híbrid', body: () => `4 rondes (descans 3 min):\n• 200m Carrera màxim esforç\n• 10 KB Swings\n• 12 T2B` },
+      { baseDur: 1, baseRest: 180, title: '6x All-Out Sprint Híbrid', body: () => `6 rondes (descans 2 min):\n• 10 DB Thrusters (2x${dbSingleKg} kg)\n• 9 T2B\n• 12 Bar Facing Burpees` }
+    ],
+    short: [
+      { baseDur: 8, baseRest: 180, title: 'AMRAP Híbrid Curt', body: (d) => `AMRAP ${d} min:\n• 8 DB Thrusters (2x${dbSingleKg} kg)\n• 10 Burpee Box Jump Overs` },
+      { baseDur: 8, baseRest: 120, title: 'EMOM Rotatiu Híbrid', body: (d) => `EMOM ${d} min:\n• 10 cal Rem\n• 10 KB Swings\n• 10 Air Squats` }
+    ],
+    medium: [
+      { baseDur: 14, baseRest: 120, title: '5 RFT Híbrid', body: () => `5 Rondes:\n• 4 Ring Dips (o 6 C2B)\n• 8 DB Box Step Overs (2x${dbSingleKg} kg)\n• 12 KB Swings (24 kg)` },
+      { baseDur: 12, baseRest: 90, title: 'Run + Gymnastics Híbrid', body: (d) => `AMRAP ${d} min:\n• 400m Carrera\n• 15 KB Swings (24 kg)\n• 10 HSPU` }
+    ],
+    long: [
+      { baseDur: 30, baseRest: 60, title: 'AMRAP Llarg Híbrid', body: (d) => `AMRAP ${d} min:\n• 500m Carrera\n• 15 Wall Balls\n• 12 Pull-Ups\n• 10 DB Thrusters (2x${dbSingleKg} kg)` },
+      { baseDur: 30, baseRest: 60, title: 'Long Chipper Híbrid', body: () => `Per temps:\n• 1.6km Carrera\n• 400m DB Farmer Carry\n• 15 Devil Presses\n• 1.6km Carrera` }
+    ],
+    'strength-endurance': [
+      { baseDur: 20, baseRest: 60, title: 'Força-Resistència Híbrid', body: () => `20 min EMOM (alternant):\n• A: 5 Deadlifts (${dlMetconKg} kg) + 10 Wall Balls\n• B: 10 DB Thrusters (2x${dbSingleKg} kg) + 10 Pull-Ups` },
+      { baseDur: 15, baseRest: 60, title: 'Ritme Constant Híbrid', body: () => `15 min a ritme constant:\n• 10 DB Thrusters (2x${dbSingleKg} kg)\n• 10 Box Jumps\n• 10 KB Swings (24 kg)\n• 200m Rem` }
+    ],
+    benchmark: [
+      { baseDur: 12, baseRest: 0, title: 'Benchmark Híbrid: Fran', body: () => `21-15-9:\n• DB Thrusters (2x${dbSingleKg} kg)\n• Pull-Ups\n\nRegistra el temps manualment.` },
+      { baseDur: 20, baseRest: 0, title: 'Benchmark Híbrid: Cindy', body: () => `AMRAP 20 min:\n• 5 Pull-Ups\n• 10 Push-Ups\n• 15 Air Squats\nRegistra les repeticions manualment.` },
+      { baseDur: 30, baseRest: 0, title: 'Benchmark Híbrid: Murph', body: () => `Per temps (armilla 9/6 kg):\n• 1.6km + 100 PU + 200 PushUp + 300 AirSquat + 1.6km\nRegistra el temps manualment.` }
+    ]
+  };
+  return pickFrom(pools[type] || pools.medium, seed);
+}
+
 /* =========================================================
    PREHAB
    ========================================================= */

@@ -16,7 +16,7 @@ function load() {
   return code => vm.runInContext(code, ctx);
 }
 
-function buildFuncionalBlocks(run, ymd, cycleNum, slotInSix, accessoryPool, overrides = {}) {
+function buildFuncionalBlocks(run, ymd, cycleNum, slotInSix, accessoryPool, overrides = {}, track = 'funcional') {
   run('invalidateCaches()');
   const cycleProfile = run(`CYCLE_PROFILES[${cycleNum}]`);
   cycleProfile.accessoryPool = accessoryPool;
@@ -35,7 +35,11 @@ function buildFuncionalBlocks(run, ymd, cycleNum, slotInSix, accessoryPool, over
     ...overrides
   };
   const shift = { type: 'train', blockInPair: 0, guardBlockIndex: 0 };
-  return run(`buildWorkoutBlocks('${ymd}', 'funcional', ${JSON.stringify(shift)}, ${JSON.stringify(ctx)})`);
+  return run(`buildWorkoutBlocks('${ymd}', '${track}', ${JSON.stringify(shift)}, ${JSON.stringify(ctx)})`);
+}
+
+function buildHybridBlocks(run, ymd, cycleNum, slotInSix, accessoryPool, overrides = {}) {
+  return buildFuncionalBlocks(run, ymd, cycleNum, slotInSix, accessoryPool, overrides, 'hybrid');
 }
 
 test('un usuari nou no té cap penalització', () => {
@@ -138,6 +142,33 @@ test('el generador respon al macrocicle, als percentatges i a la recuperació', 
   const fatiguedBlock = fatiguedMetcon.find(b => b.tag.startsWith('Metcon'));
   assert.ok(fatiguedBlock.tag.includes('adaptat'));
   assert.notStrictEqual(normalBlock.load, fatiguedBlock.load);
+});
+
+test('el track híbrid substitueix l’halterofília per KB/DB', () => {
+  const run = load();
+  const forbidden = /Snatch|Clean|C&J|Push Jerk|Weightlifting/i;
+  for (const cycleNum of [1, 2, 3, 4, 5]) {
+    for (const slot of [1, 2, 3, 4, 5]) {
+      const blocks = buildHybridBlocks(run, '2027-04-01', cycleNum, slot, ['Pallof Press'], { sessionSeed: cycleNum * 10 + slot });
+      assert.ok(!forbidden.test(JSON.stringify(blocks)), `Halterofília al cicle ${cycleNum}, slot ${slot}`);
+    }
+  }
+  const day1 = buildHybridBlocks(run, '2027-04-01', 1, 1, ['Pallof Press']);
+  assert.ok(day1.some(b => b.tag.includes('Potència Híbrida')));
+  assert.ok(day1.some(b => b.tag === 'Hybrid Power Drill'));
+  const day4 = buildHybridBlocks(run, '2027-04-01', 1, 4, ['Pallof Press']);
+  assert.ok(day4.some(b => b.title === 'Deadlift + DB Thruster'));
+  const testBlocks = buildHybridBlocks(run, '2027-04-01', 1, 1, ['Pallof Press'], { isTestWeek: true });
+  assert.ok(!forbidden.test(JSON.stringify(testBlocks)));
+});
+
+test('els metcons híbrids no contenen exercicis olímpics', () => {
+  const run = load();
+  const forbidden = /Snatch|Clean|C&J|Push Jerk|Weightlifting/i;
+  for (const type of ['sprint', 'short', 'medium', 'long', 'strength-endurance', 'benchmark']) {
+    const template = run(`getHybridMetconForType('${type}', 1, { dbSingleKg: 10, dbPairKg: 12, dlMetconKg: 50 })`);
+    assert.ok(!forbidden.test(template.body(10, 1)), type);
+  }
 });
 
 test('els torns assignen els cinc dies principals de forma sequencial', () => {
