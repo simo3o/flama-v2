@@ -26,7 +26,7 @@ function formatAccessoryLines(items) {
 }
 function makeMetconBlock(type, seed, ctx, refs, tag) {
   const actualType = adaptMetconType(ctx, type);
-  const tpl = getMetconForType(actualType, seed, ctx, refs);
+  const tpl = refs.track === 'hybrid' ? getHybridMetconForType(actualType, seed, refs) : getMetconForType(actualType, seed, ctx, refs);
   const scaled = scaleMetcon(ctx, tpl);
   const baseTag = tag || `Metcon · ${type}`;
   return {
@@ -59,6 +59,24 @@ function getOlyDrillBlock(ctx, seed, olyName = ctx.cycleProfile.primaryOly) {
   ];
   const chosen = pickFrom(options, seed);
   return { tag: 'Weightlifting Drill', load: 'EMOM 8 min · 50-60%', title: chosen.title, desc: `• ${chosen.desc}\n• Utilitza un pes tècnic lleuger.`, volumeKg: 0 };
+}
+function getHybridPowerBlocks(seed, effPct, dbSingleKg, dbPairKg) {
+  const options = [
+    { title: 'KB Swing + DB Thruster', load: `KB 24 kg · DB ~${dbPairKg} kg`, desc: `• EMOM 10 min · alterna 5 KB Swings i 5 DB Thrusters.\n• Objectiu: potència de cos sencer sense halterofília.`, volumeKg: strengthVolume('10x5', dbPairKg) + 1200 },
+    { title: 'Goblet Squat + KB Swing', load: `DB ~${dbSingleKg} kg · KB 24 kg`, desc: `• EMOM 10 min · alterna 5 Goblet Squats i 5 KB Swings.\n• Objectiu: potència de maluc i cames.`, volumeKg: strengthVolume('10x5', dbSingleKg) + 1200 },
+    { title: 'DB Thruster + Bear Crawl', load: `DB ~${dbPairKg} kg`, desc: `• EMOM 10 min · alterna 5 DB Thrusters i 10m Bear Crawl.\n• Objectiu: potència i coordinació.`, volumeKg: strengthVolume('10x5', dbPairKg) }
+  ];
+  const chosen = pickFrom(options, seed);
+  const drills = [
+    { title: 'KB Swing · tècnica de maluc', desc: '3x5 KB Swings (24 kg)' },
+    { title: 'DB Thruster · tècnica', desc: `3x5 DB Thrusters (2x${dbSingleKg} kg)` },
+    { title: 'Goblet Squat · tècnica', desc: `3x8 Goblet Squats (${dbSingleKg} kg)` }
+  ];
+  const drill = pickFrom(drills, seed + 1);
+  return [
+    { tag: `Dia 1 · Potència Híbrida (${effPct}%)`, load: chosen.load, title: chosen.title, desc: chosen.desc, volumeKg: chosen.volumeKg },
+    { tag: 'Hybrid Power Drill', load: 'EMOM 8 min · tècnica', title: drill.title, desc: `• ${drill.desc}\n• Utilitza una càrrega tècnica lleugera.`, volumeKg: 0 }
+  ];
 }
 function buildWorkoutBlocks(ymd, track, shift, ctx) {
   const cacheKey = `${ymd}|${track}`;
@@ -126,14 +144,19 @@ function buildWorkoutBlocks(ymd, track, shift, ctx) {
   const requestedSlot = ctx.slotInSix;
   const slot = [1, 2, 3, 4, 5].includes(requestedSlot) ? requestedSlot : 1;
   const baseSeed = hashSeed(ctx.weekIndex, slot, ctx.cycleNum, ctx.macroPass, ctx.sessionSeed ?? shift.guardBlockIndex);
-  const refs = { lightBarKg, medBarKg, dlMetconKg, dbSingleKg, dbPairKg, pcKg, runTarget: getRunTargetText(ctx, 'Carrera') };
+  const refs = { lightBarKg, medBarKg, dlMetconKg, dbSingleKg, dbPairKg, pcKg, runTarget: getRunTargetText(ctx, 'Carrera'), track };
 
   if (ctx.isTestWeek) {
-    const testBlocks = buildTestBlocks(ctx, slot);
+    const testBlocks = buildTestBlocks(ctx, slot, track);
     if (testBlocks) { result = [...testBlocks, getPrehabBlock(ctx, baseSeed)]; cacheBlocks(cacheKey, result); return result; }
   }
 
   if (slot === 1) {
+    if (track === 'hybrid') {
+      result = [...getHybridPowerBlocks(baseSeed + 10, effPct, dbSingleKg, dbPairKg), makeMetconBlock(getSessionMetconType(ctx, slot, baseSeed + 2), baseSeed + 2, ctx, refs), getPrehabBlock(ctx, baseSeed + 3)];
+      cacheBlocks(cacheKey, result);
+      return result;
+    }
     const olyName = pickFrom([...new Set([cyc.primaryOly, cyc.secondaryOly])], baseSeed + 10);
     const olyRef = olyName === 'Snatch' || olyName === 'Power Snatch' ? snKg : olyName === 'Clean & Jerk' ? cjKg : pcKg;
     const main = {
@@ -150,12 +173,12 @@ function buildWorkoutBlocks(ymd, track, shift, ctx) {
 
   if (slot === 2) {
     const squatOptions = [...new Set([cyc.primarySquat, cyc.primarySquat === 'Front Squat' ? 'Back Squat' : 'Front Squat'])];
-    const squatBaseName = pickFrom(squatOptions, baseSeed + 10);
-    const squatName = track === 'hybrid' ? `${squatBaseName} o Goblet/DB Squat` : squatBaseName;
-    const squatRef = squatBaseName === 'Front Squat' ? fsqKg : sqKg;
-    const pressOptions = [...new Set(ctx.cycleNum >= 2 ? [cyc.primaryPush, 'Push Press', 'Shoulder Press'] : [cyc.primaryPush, 'Shoulder Press'])];
+    const squatBaseName = track === 'hybrid' ? 'Goblet/DB Squat' : pickFrom(squatOptions, baseSeed + 10);
+    const squatName = squatBaseName;
+    const squatRef = track === 'hybrid' ? dbSingleKg : squatBaseName === 'Front Squat' ? fsqKg : sqKg;
+    const pressOptions = track === 'hybrid' ? ['Shoulder Press', 'DB Shoulder Press'] : [...new Set(ctx.cycleNum >= 2 ? [cyc.primaryPush, 'Push Press', 'Shoulder Press'] : [cyc.primaryPush, 'Shoulder Press'])];
     const pressName = pickFrom(pressOptions, baseSeed + 11);
-    const pressRef = pressName === 'Push Press' ? round25(spKg*1.15) : pressName === 'Push Jerk' ? round25(spKg*1.20) : spKg;
+    const pressRef = track === 'hybrid' && pressName === 'DB Shoulder Press' ? dbSingleKg : pressName === 'Push Press' ? round25(spKg*1.15) : pressName === 'Push Jerk' ? round25(spKg*1.20) : spKg;
     const accChoice = pickFrom(cyc.accessoryPool, baseSeed + 1);
     const mainVol = strengthVolume(strScheme.reps, squatRef) + strengthVolume(strScheme.reps, pressRef);
     const accessoryLoad = /DB Bench Press/i.test(accChoice) ? `${dbSingleKg} kg` : /\bRDL\b/i.test(accChoice) ? `~${round25(dlKg*0.55)} kg` : undefined;
@@ -220,7 +243,7 @@ function buildWorkoutBlocks(ymd, track, shift, ctx) {
     const dlVol = strengthVolume(dlReps, dlKg);
     if (track === 'hybrid') {
       result = [
-        { tag: `Dia 4 · Força i Tirada (${effPct}%)`, load: `DL ~${dlKg} kg`, title: 'Deadlift + Push Press o KB Clean & Press', desc: `• Deadlift: ${dlReps} (~${dlKg} kg) — sense touch & go.\n• Complement: 4x6 Push Press (~${round25(spKg*1.15)} kg).`, volumeKg: dlVol },
+        { tag: `Dia 4 · Força i Potència Híbrida (${effPct}%)`, load: `DL ~${dlKg} kg · DB ~${dbPairKg} kg`, title: 'Deadlift + DB Thruster', desc: `• Deadlift: ${dlReps} (~${dlKg} kg) — sense touch & go.\n• Complement: 4x6 DB Thruster (~${dbPairKg} kg).\n• Objectiu: potència de cos sencer sense halterofília.`, volumeKg: dlVol + strengthVolume('4x6', dbPairKg) },
         metcon,
         getPrehabBlock(ctx, baseSeed + 5)
       ];
@@ -255,7 +278,13 @@ function buildWorkoutBlocks(ymd, track, shift, ctx) {
   cacheBlocks(cacheKey, result);
   return result;
 }
-function buildTestBlocks(ctx, slotInSix) {
+function buildTestBlocks(ctx, slotInSix, track = 'funcional') {
+  if (track === 'hybrid') {
+    if (slotInSix === 1) return [{ tag: 'Test · Potència Híbrida', load: 'Build to 1RM', title: 'DB Thruster + KB Swing', desc: '• DB Thruster: 10 min fins a 1RM.\n• KB Swing: 5x10 repeticions NFT.', volumeKg: 8 * getPrVal('shoulder_press', 82) }];
+    if (slotInSix === 3) return [{ tag: 'Test · Benchmark Híbrid', load: 'Per temps', title: 'DB Thruster + KB Swing + 5K', desc: '• 21-15-9 DB Thrusters i Pull-Ups.\n• 5K run time trial.', volumeKg: 0 }];
+    if (slotInSix === 4) return [{ tag: 'Test · Força + Potència Híbrida', load: 'Build to 1RM', title: 'Deadlift + DB Thruster', desc: '• Deadlift: 10 min fins a 1RM.\n• DB Thruster: 10 min fins a 1RM.', volumeKg: 8 * getPrVal('deadlift', 200) }];
+    if (slotInSix === 5) return [{ tag: 'Test · Benchmark + Gimnàstics', load: 'Per temps', title: 'Benchmark híbrid + Strict Pull-Ups/Dips', desc: '• DB Thrusters, KB Swings i Pull-Ups.\n• Màxims repeticions estrictes de tracció i dips.', volumeKg: 0 }];
+  }
   if (slotInSix === 1) {
     const oly = ctx.cycleProfile.primaryOly;
     const prId = oly === 'Snatch' || oly === 'Power Snatch' ? 'snatch' : oly === 'Clean & Jerk' ? 'clean_jerk' : 'power_clean';
