@@ -18,6 +18,7 @@ No és un "workout of the day" aleatori. És un **motor de programació** basat 
 - **5 cicles diferenciats** (base estructural, motor aeròbic, llindar lactàtic, potència, pic i consolidació)
 - **Progressió ondulant** amb deloads programats i tests periòdics
 - **Generador variable inspirat en Wodproof**, adaptat als torns (5 dies principals + Z2/recuperació)
+- **Track híbrid sense halterofília**: mateix estímul de potència amb KB, DB i moviments més senzills
 - **Adaptació a guàrdies 24h** amb cadència lliure i overrides per data
 - **Zona 2 progressiva** al llarg de l'any
 - **Prehabilitació diària** per prevenir lesions
