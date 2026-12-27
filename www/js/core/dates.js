@@ -4,7 +4,8 @@
 const _ctxCache = new Map();
 const _shiftCache = new Map();
 const _blocksCache = new Map();
-function invalidateCaches() { _ctxCache.clear(); _shiftCache.clear(); _blocksCache.clear(); }
+const _trainingOrdinalCache = new Map();
+function invalidateCaches() { _ctxCache.clear(); _shiftCache.clear(); _blocksCache.clear(); _trainingOrdinalCache.clear(); }
 
 /* =========================================================
    DATE HELPERS

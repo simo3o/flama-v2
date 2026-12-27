@@ -1,15 +1,39 @@
 /* =========================================================
    PROGRAM CONTEXT
    ========================================================= */
+function getProgramStartDate(ymd) {
+  const configured = appState.profile.programStart;
+  const firstRule = appState.shiftHistory.slice().sort((a, b) => a.effectiveDate.localeCompare(b.effectiveDate))[0];
+  const fallback = firstRule && isValidYMD(firstRule.effectiveDate) ? firstRule.effectiveDate : '2026-01-01';
+  if (isValidYMD(configured) && (!isValidYMD(ymd) || ymd >= configured)) return configured;
+  return fallback;
+}
+function getTrainingOrdinal(ymd) {
+  const start = getProgramStartDate(ymd);
+  if (!isValidYMD(ymd) || ymd <= start) return 0;
+  const cacheKey = `${start}|${ymd}`;
+  if (_trainingOrdinalCache.has(cacheKey)) return _trainingOrdinalCache.get(cacheKey);
+  const days = diffDaysYMD(start, ymd);
+  let ordinal = 0;
+  for (let i = 0; i < days; i++) {
+    if (getShiftInfo(addDaysYMD(start, i)).type === 'train') ordinal++;
+  }
+  _trainingOrdinalCache.set(cacheKey, ordinal);
+  return ordinal;
+}
 function getProgramContext(ymd) {
   if (_ctxCache.has(ymd)) return _ctxCache.get(ymd);
   const shift = getShiftInfo(ymd);
-  const weekIndex = Math.floor(shift.guardBlockIndex / 2);
+  const weekIndex = Math.max(0, Math.floor(diffDaysYMD(getProgramStartDate(ymd), ymd) / 7));
+  let slotInSix = null;
   let slotInBlock = null;
-  if (shift.type === 'post') slotInBlock = 0;
-  else if (shift.type === 'train' && shift.dayIndex === 2) slotInBlock = 1;
-  else if (shift.type === 'train' && shift.dayIndex === 3) slotInBlock = 2;
-  let slotInSix = slotInBlock !== null ? (shift.blockInPair * 3) + slotInBlock : null;
+  if (shift.type === 'post') {
+    slotInSix = 0;
+    slotInBlock = 0;
+  } else if (shift.type === 'train') {
+    slotInSix = (getTrainingOrdinal(ymd) % 5) + 1;
+    slotInBlock = slotInSix;
+  }
   if (shift.type === 'train') {
     const pending = Object.entries(appState.adjustments)
       .filter(([d,a]) => a.strategy === 'cascade' && !a.resolved && a.pendingSlot !== null && d <= ymd)
@@ -45,4 +69,3 @@ function consumePendingCascade(ymd) {
   const pending = Object.entries(appState.adjustments).filter(([d,a]) => a.strategy === 'cascade' && !a.resolved && a.pendingSlot !== null && d <= ymd).sort(([d1],[d2]) => d1.localeCompare(d2))[0];
   if (pending) { pending[1].resolved = true; saveState(); }
 }
-
